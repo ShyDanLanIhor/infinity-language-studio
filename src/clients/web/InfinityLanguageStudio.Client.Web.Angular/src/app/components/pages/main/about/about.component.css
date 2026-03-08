@@ -1,0 +1,60 @@
+.image-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+        url('../../../../../assets/resources/components/pages/main/about/images/background-image.png');
+    background-size: cover;
+    background-position: center;
+
+    z-index: -1;
+}
+
+.main-container {
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.content-container {
+    margin-left: 5%;
+    margin-right: 5%;
+    margin-top: 2%;
+    margin-bottom: 5%;
+    max-width: 400px;
+    width: 90%;
+}
+
+.info-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    margin-left: 15px;
+    margin-right: 15px;
+}
+
+.about-container {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+app-futuristic-alert p {
+    font-size: small;
+}
+
+.button-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    margin-top: 80px;
+}

@@ -1,0 +1,17 @@
+<div class="field field_{{ _version }}">
+    <label class="ha-screen-reader">{{ _placeholder }}</label>
+    <input
+        type="datetime-local"
+        class="field__input"
+        [value]="_value | date: 'yyyy-MM-ddTHH:mm:ss'"
+        (input)="onChange($any($event.target).value)"
+        (blur)="onTouched(); blur.emit()"
+        [disabled]="setDisabledState(_disabled)"
+        [readOnly]="setReadonlyState(_readOnly)"
+        [placeholder]="_hint"
+        [ngClass]="{ 'is-invalid': !isValid }"
+    />
+    <span class="field__label-wrap" aria-hidden="true">
+        <span class="field__label">{{ _placeholder }}</span>
+    </span>
+</div>

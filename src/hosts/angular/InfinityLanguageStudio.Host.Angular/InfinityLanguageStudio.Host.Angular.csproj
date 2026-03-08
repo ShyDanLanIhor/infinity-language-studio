@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <Sdk Name="Aspire.AppHost.Sdk" Version="9.5.0" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAspireHost>true</IsAspireHost>
+    <UserSecretsId>8090adbf-4f2f-496c-a6db-a35d3c94fe12</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="13.1.2" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.1.2" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\services\web-api\InfinityLanguageStudio.Service.WebApi.AspCore\InfinityLanguageStudio.Service.WebApi.AspCore.csproj" />
+    <ProjectReference Include="..\..\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+
+</Project>

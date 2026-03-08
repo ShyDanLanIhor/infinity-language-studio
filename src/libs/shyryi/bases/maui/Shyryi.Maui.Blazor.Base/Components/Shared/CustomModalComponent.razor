@@ -1,0 +1,133 @@
+﻿@using System.Diagnostics.CodeAnalysis
+@using BlazorBootstrap
+@using Shyryi.Maui.Blazor.Base.Entities.Options
+@using Shyryi.Maui.Blazor.Base.Entities.Ui
+@using Shyryi.Maui.Blazor.Base.Mappers
+@using Shyryi.Maui.Blazor.Base.Services
+
+@inject CustomModalService ModalService
+
+<Modal @ref="modal" Title="@Title"
+                    CloseOnEscape="@CloseOnEscape"
+                    UseStaticBackdrop="@UseStaticBackdrop"
+                    ModalType="@ModalType"
+                    CloseIconColor="@CloseIconColor"
+                    ShowCloseButton="@ShowCloseButton">
+    <BodyTemplate>
+        @Message
+        @((MarkupString)BodyTemplate)
+    </BodyTemplate>
+    <FooterTemplate>
+        @foreach (var button in FooterButtons)
+        {
+            <Button Color="button.Color" @onclick='button.OnClick'>@button.Content</Button>
+        }
+        @((MarkupString)FooterTemplate)
+    </FooterTemplate>
+</Modal>
+
+@code {
+    private Modal modal = null!;
+
+    /// <summary>
+    /// Gets or sets the type of the modal.
+    /// </summary>
+    private ModalType ModalType { get; set; }
+
+    /// <summary>
+    /// Gets or sets the title of the modal.
+    /// </summary>
+    private string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the message to be displayed in the modal body.
+    /// </summary>
+    private string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the body template for the modal.
+    /// </summary>
+    private string BodyTemplate { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the footer buttons displayed in the modal.
+    /// </summary>
+    private IEnumerable<CustomButton> FooterButtons { get; set; } = Enumerable.Empty<CustomButton>();
+
+    /// <summary>
+    /// Gets or sets the footer template for the modal.
+    /// </summary>
+    private string FooterTemplate { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to use a static backdrop.
+    /// </summary>
+    private bool UseStaticBackdrop { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to close the modal on escape key press.
+    /// </summary>
+    private bool CloseOnEscape { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to show the close button.
+    /// </summary>
+    private bool ShowCloseButton { get; set; }
+
+    /// <summary>
+    /// Gets or sets the color of the close icon.
+    /// </summary>
+    private IconColor CloseIconColor { get; set; }
+
+    /// <summary>
+    /// Initializes the modal service events.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        ModalService.OnShowInternal += ShowModal;
+        ModalService.OnClose += Close;
+    }
+
+    /// <summary>
+    /// Displays the modal with the specified options.
+    /// </summary>
+    /// <param name="options">The options for the modal.</param>
+    private async void ShowModal(ModalOptions options)
+    {
+        ModalType = options.Header.ToModalType();
+        Title = options.Title;
+
+        Message = options.Message;
+        BodyTemplate = options.BodyTemplate;
+
+        FooterButtons = options.FooterButtons;
+        FooterTemplate = options.FooterTemplate;
+
+        UseStaticBackdrop = options.UseStaticBackdrop;
+        CloseOnEscape = options.CloseOnEscape;
+        (ShowCloseButton, CloseIconColor) = options.CloseIcon.ToIconColor();
+
+        StateHasChanged();
+
+        await modal.ShowAsync();
+    }
+
+    /// <summary>
+    /// Closes the modal.
+    /// </summary>
+    private async void Close()
+    {
+        StateHasChanged();
+
+        await modal.HideAsync();
+    }
+
+    /// <summary>
+    /// Disposes the modal service events.
+    /// </summary>
+    public void Dispose()
+    {
+        ModalService.OnShowInternal -= ShowModal;
+        ModalService.OnClose -= Close;
+    }
+}

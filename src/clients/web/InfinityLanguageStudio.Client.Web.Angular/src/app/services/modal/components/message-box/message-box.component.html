@@ -1,0 +1,40 @@
+<div class="alert-container {{ _containerClass }}">
+    @if (data.title) {
+        <div class="alert-header">
+            <img
+                src="{{ _alertIconSrc }}"
+                class="alert-icon {{ _alertIconClass }}"
+                alt="Alert Icon"
+            />
+            <p>{{ data.title }}</p>
+        </div>
+    }
+
+    <div class="alert-body">
+        @if (!data.title) {
+            <img
+                src="{{ _alertIconSrc }}"
+                class="alert-icon {{ _alertIconClass }}"
+                alt="Alert Icon"
+            />
+        }
+        <div class="message-paragraph">{{ data.message }}</div>
+    </div>
+
+    @if (data.closeable || (data.buttons && data.buttons.length > 0)) {
+        <div class="alert-footer">
+            @if (data.closeable) {
+                <img
+                    src="{{ _closeIconSrc }}"
+                    class="close-icon {{ _closeIconClass }}"
+                    alt="Close Icon"
+                />
+            }
+            @for (button of data.buttons; track $index) {
+                <button class="alert-button" (click)="button.onClick?.(close)">
+                    {{ button.label }}
+                </button>
+            }
+        </div>
+    }
+</div>

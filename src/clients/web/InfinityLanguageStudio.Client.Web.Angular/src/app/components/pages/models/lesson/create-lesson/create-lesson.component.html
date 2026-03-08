@@ -1,0 +1,123 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Create lesson</h1>
+            <p>Here you can create lesson.</p>
+        </div>
+        <div class="form-container">
+            <form [formGroup]="createLessonForm" (ngSubmit)="createLesson()">
+                @if (template) {
+                    <div class="input-container">
+                        <app-underlined-text-input
+                            [_value]="template ? template.name : ''"
+                            [_readOnly]="true"
+                            _hint="Lesson without template"
+                            _placeholder="Template"
+                        />
+                    </div>
+                }
+
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="name"
+                        _hint="e. g. Lesson name"
+                        _placeholder="Name"
+                    />
+                </div>
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="comment"
+                        _hint="e. g. Lesson comment"
+                        _placeholder="Comment"
+                    />
+                </div>
+                <div class="input-container" style="margin-top: 40px">
+                    <app-underlined-datetime-local-input
+                        formControlName="plannedStartDateTime"
+                        _placeholder="Planned start date time"
+                    />
+                </div>
+
+                <div class="input-container">
+                    <app-underlined-datetime-local-input
+                        formControlName="plannedEndDateTime"
+                        _placeholder="Planned ends date time"
+                    />
+                    @if (
+                        createLessonForm.hasError(
+                            'plannedStartDateTimeShouldBeBeforeEndDateTime'
+                        )
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            <p>
+                                * Planned start date time should be before end
+                                date time.
+                            </p>
+                        </app-futuristic-alert>
+                    }
+                </div>
+
+                <div class="input-container" style="margin-top: 40px">
+                    <div class="selected-teachers">
+                        @if (selectedTeachers.length === 0) {
+                            <div class="no-teachers">No teachers selected</div>
+                        } @else {
+                            @for (teacher of selectedTeachers; track $index) {
+                                <div class="teacher">
+                                    * {{ teacher.display }}
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <app-underlined-multi-select-option-input
+                        formControlName="selectedTeachers"
+                        _placeholder="Teachers"
+                        _hint="e. g. Shyryi Bohdan Ihorovych"
+                        [_selected]="selectedTeachers"
+                        [_readOnly]="template ? true : false"
+                        [_disabled]="template ? true : false"
+                        [_options]="teachers"
+                    >
+                    </app-underlined-multi-select-option-input>
+                </div>
+
+                <div class="input-container">
+                    <div class="selected-students">
+                        @if (selectedStudents.length === 0) {
+                            <div class="no-students">No students selected</div>
+                        } @else {
+                            @for (student of selectedStudents; track $index) {
+                                <div class="student">
+                                    * {{ student.display }}
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <app-underlined-multi-select-option-input
+                        formControlName="selectedStudents"
+                        _placeholder="Students"
+                        _hint="e. g. Shyryi Bohdan Ihorovych"
+                        [_selected]="selectedStudents"
+                        [_readOnly]="template ? true : false"
+                        [_disabled]="template ? true : false"
+                        [_options]="students"
+                    >
+                    </app-underlined-multi-select-option-input>
+                </div>
+
+                <div class="button-container">
+                    <button
+                        type="submit"
+                        class="centered colorful-button"
+                        [disabled]="createLessonForm.invalid"
+                    >
+                        Create Lesson
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

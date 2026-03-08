@@ -1,0 +1,38 @@
+{
+  "kind": "collectionType",
+  "collectionName": "learning-groups",
+  "info": {
+    "singularName": "learning-group",
+    "pluralName": "learning-groups",
+    "displayName": "Learning Group"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": false
+    }
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "teachers": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::person.person",
+      "mappedBy": "teachingGroups"
+    },
+    "students": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::person.person",
+      "mappedBy": "learningGroups"
+    }
+  }
+}

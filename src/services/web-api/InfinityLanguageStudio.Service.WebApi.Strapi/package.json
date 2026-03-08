@@ -1,0 +1,46 @@
+{
+  "name": "infinity-language-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Strapi application",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@strapi/plugin-cloud": "5.31.0",
+    "@strapi/plugin-documentation": "^5.31.0",
+    "@strapi/plugin-users-permissions": "5.31.0",
+    "@strapi/provider-email-nodemailer": "^5.31.0",
+    "@strapi/strapi": "5.31.0",
+    "better-sqlite3": "12.4.1",
+    "file-type": "^17.1.3",
+    "nodemailer": "^7.0.10",
+    "pg": "^8.16.3",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.0.0 <=24.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "2d65ca57-6232-4004-b66c-b5123d348058",
+    "installId": "8041111bf9bda253330ed114a132886df6e924dd5714c243064af0bff046f645"
+  }
+}

@@ -1,0 +1,97 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Edit person</h1>
+            <p>Here you can edit person that represents you.</p>
+        </div>
+        <div class="form-container">
+            <form [formGroup]="editAppPersonForm" (ngSubmit)="editAppPerson()">
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="lastName"
+                        _hint="e. g. Shyryi"
+                        _placeholder="Last name"
+                    />
+                    @if (
+                        editAppPersonForm.get('lastName')?.errors &&
+                        editAppPersonForm.get('lastName')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            @if (
+                                editAppPersonForm
+                                    .get('lastName')
+                                    ?.hasError('pattern')
+                            ) {
+                                <p>
+                                    * Last name must contain only numbers and
+                                    Latin letters.
+                                </p>
+                            }
+                        </app-futuristic-alert>
+                    }
+                </div>
+
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="firstName"
+                        _hint="e. g. Bohdan"
+                        _placeholder="First name"
+                    />
+                    @if (
+                        editAppPersonForm.get('firstName')?.errors &&
+                        editAppPersonForm.get('firstName')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            @if (
+                                editAppPersonForm
+                                    .get('firstName')
+                                    ?.hasError('pattern')
+                            ) {
+                                <p>
+                                    * First name must contain only numbers and
+                                    Latin letters.
+                                </p>
+                            }
+                        </app-futuristic-alert>
+                    }
+                </div>
+
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="patronymicName"
+                        _hint="e. g. Ihorovych"
+                        _placeholder="Patronymic name"
+                    />
+                    @if (
+                        editAppPersonForm.get('patronymicName')?.errors &&
+                        editAppPersonForm.get('patronymicName')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            @if (
+                                editAppPersonForm
+                                    .get('patronymicName')
+                                    ?.hasError('pattern')
+                            ) {
+                                <p>
+                                    * Patronymic name must contain only numbers
+                                    and Latin letters.
+                                </p>
+                            }
+                        </app-futuristic-alert>
+                    }
+                </div>
+
+                <div class="button-container">
+                    <button
+                        type="submit"
+                        class="centered colorful-button"
+                        [disabled]="editAppPersonForm.invalid"
+                    >
+                        Edit Person
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

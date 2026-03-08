@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "lesson-templates",
+  "info": {
+    "singularName": "lesson-template",
+    "pluralName": "lesson-templates",
+    "displayName": "Lesson Template"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": false
+    }
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "owner": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::person.person"
+    },
+    "defaultTeachers": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::person.person"
+    },
+    "defaultStudents": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::person.person"
+    },
+    "defaultLearningGroups": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::learning-group.learning-group"
+    }
+  }
+}

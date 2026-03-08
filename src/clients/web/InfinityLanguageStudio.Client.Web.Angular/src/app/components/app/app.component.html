@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta charset="UTF-8" />
+        <title>Infinity Studio</title>
+    </head>
+    <body>
+        <header>
+            <h1 class="header-studio-name">Infinity Studio</h1>
+            <nav>
+                <a class="header-nav-link" [routerLink]="['/']">Home</a>
+                <a class="header-nav-link" [routerLink]="['/news']">News</a>
+                <a class="header-nav-link" [routerLink]="['/about']">About</a>
+            </nav>
+            <div class="icons-container">
+                <app-shared-div-icon-dropdown
+                    src="../assets/resources/components/app/icons/profile.ico"
+                    alt="Profile"
+                >
+                    @if (!currentUser) {
+                        <a [routerLink]="['/log-in']">Log In</a>
+                        <a
+                            [routerLink]="['/register']"
+                            [queryParams]="{ role: 'Student' }"
+                            >Register</a
+                        >
+                    } @else {
+                        <a [routerLink]="['/profile']">Profile</a>
+                        <a (click)="signOut()">Log Out</a>
+                    }
+                </app-shared-div-icon-dropdown>
+
+                <app-shared-div-icon-dropdown
+                    src="../assets/resources/components/app/icons/language.ico"
+                    alt="Language"
+                >
+                    <a>English</a>
+                </app-shared-div-icon-dropdown>
+
+                <app-shared-div-icon-dropdown
+                    class="nav-dropdown"
+                    src="../assets/resources/components/app/icons/dropdown.ico"
+                    alt="dropdown"
+                >
+                    <a [routerLink]="['/']">Home</a>
+                    <a [routerLink]="['/news']">News</a>
+                    <a [routerLink]="['/about']">About</a>
+                </app-shared-div-icon-dropdown>
+            </div>
+        </header>
+
+        <main>
+            <router-outlet></router-outlet>
+        </main>
+        <footer>
+            <div class="social-media">
+                <p>Our social media:</p>
+                <div class="social-icons">
+                    <a
+                        href="https://www.facebook.com/infinity.language.studio"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <img
+                            src="../assets/resources/components/app/icons/facebook.ico"
+                            alt="Facebook"
+                        />
+                    </a>
+                    <p>Мовна студія Infinity</p>
+                </div>
+                <div class="social-icons">
+                    <a
+                        href="https://www.instagram.com/infinity_language_studio/"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <img
+                            src="../assets/resources/components/app/icons/instagram.ico"
+                            alt="Instagram"
+                        />
+                    </a>
+                    <p>infinity_language_studio</p>
+                </div>
+            </div>
+            <div class="contact-info">
+                <p>Contact us:</p>
+                <p>
+                    Email:
+                    <a href="mailto:infinity.language.studio&#64;gmail.com"
+                        >infinity.language.studio&#64;gmail.com</a
+                    >
+                </p>
+                <p>Phone: <a href="tel:+1234567890">+1234567890</a></p>
+            </div>
+        </footer>
+    </body>
+</html>

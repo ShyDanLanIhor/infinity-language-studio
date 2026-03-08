@@ -1,0 +1,94 @@
+﻿@using System.Diagnostics.CodeAnalysis
+@using BlazorBootstrap
+@using Shyryi.Maui.Blazor.Base.Entities.Options
+@using Shyryi.Maui.Blazor.Base.Entities.Ui
+@using Shyryi.Maui.Blazor.Base.Mappers
+@using Shyryi.Maui.Blazor.Base.Services
+
+@inject CustomToastService ToastService
+
+<Toasts class="p-3" Messages="topLeftMessages" Delay="6000" Placement="ToastsPlacement.TopLeft" />
+<Toasts class="p-3" Messages="topCenterMessages" Delay="6000" Placement="ToastsPlacement.TopCenter"/>
+<Toasts class="p-3" Messages="topRightMessages" Delay="6000" Placement="ToastsPlacement.TopRight"/>
+
+<Toasts class="p-3" Messages="middleLeftMessages" Delay="6000" Placement="ToastsPlacement.MiddleLeft"/>
+<Toasts class="p-3" Messages="middleCenterMessages" Delay="6000" Placement="ToastsPlacement.MiddleCenter"/>
+<Toasts class="p-3" Messages="middleRightMessages" Delay="6000" Placement="ToastsPlacement.MiddleRight"/>
+
+<Toasts class="p-3" Messages="bottomLeftMessages" Delay="6000" Placement="ToastsPlacement.BottomLeft"/>
+<Toasts class="p-3" Messages="bottomCenterMessages" Delay="6000" Placement="ToastsPlacement.BottomCenter" />
+<Toasts class="p-3" Messages="bottomRightMessages" Delay="6000" Placement="ToastsPlacement.BottomRight"/>
+
+@code {
+    private List<ToastMessage> topLeftMessages = [];
+    private List<ToastMessage> topCenterMessages = [];
+    private List<ToastMessage> topRightMessages = [];
+
+    private List<ToastMessage> middleLeftMessages = [];
+    private List<ToastMessage> middleCenterMessages = [];
+    private List<ToastMessage> middleRightMessages = [];
+
+    private List<ToastMessage> bottomLeftMessages = [];
+    private List<ToastMessage> bottomCenterMessages = [];
+    private List<ToastMessage> bottomRightMessages = [];
+
+    protected override void OnInitialized()
+    {
+        ToastService.OnAddToastMessageInternal += AddToastMessage;
+    }
+
+    private void AddToastMessage(ToastMessageOptions options)
+    {
+        var message = new ToastMessage
+        {
+            Type = options.Type.ToToastType(),
+            Title = options.Title,
+            Message = options.Message,
+            HelpText = options.HelpText,
+            IconName = options.IconName,
+            AutoHide = options.AutoHide,
+            CustomIconName = options.CustomIconName,
+        };
+
+        switch (options.Placement.ToToastsPlacement())
+        {
+            case ToastsPlacement.TopLeft:
+                topLeftMessages.Add(message);
+                break;
+            case ToastsPlacement.TopCenter:
+                topCenterMessages.Add(message);
+                break;
+            case ToastsPlacement.TopRight:
+                topRightMessages.Add(message);
+                break;
+            case ToastsPlacement.MiddleLeft:
+                middleLeftMessages.Add(message);
+                break;
+            case ToastsPlacement.MiddleCenter:
+                middleCenterMessages.Add(message);
+                break;
+            case ToastsPlacement.MiddleRight:
+                middleRightMessages.Add(message);
+                break;
+            case ToastsPlacement.BottomLeft:
+                bottomLeftMessages.Add(message);
+                break;
+            case ToastsPlacement.BottomCenter:
+                bottomCenterMessages.Add(message);
+                break;
+            case ToastsPlacement.BottomRight:
+                bottomRightMessages.Add(message);
+                break;
+            default:
+                topRightMessages.Add(message);
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        ToastService.OnAddToastMessageInternal -= AddToastMessage;
+    }
+}

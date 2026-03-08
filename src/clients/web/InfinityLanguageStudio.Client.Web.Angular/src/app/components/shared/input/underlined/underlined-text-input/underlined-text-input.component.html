@@ -1,0 +1,34 @@
+<div class="field field_{{ _version }}">
+    <label class="ha-screen-reader">{{ _placeholder }}</label>
+    @if (_multiline) {
+        <textarea
+            #textarea
+            class="field__input"
+            style="overflow-y: hidden; resize: none"
+            [value]="_value"
+            (input)="
+                onChange($any($event.target).value); adjustTextareaHeight()
+            "
+            (blur)="onTouched(); blur.emit()"
+            [disabled]="setDisabledState(_disabled)"
+            [readOnly]="setReadonlyState(_readOnly)"
+            [placeholder]="_hint"
+            [ngClass]="{ 'is-invalid': !isValid }"
+        ></textarea>
+    } @else {
+        <input
+            type="text"
+            class="field__input"
+            [value]="_value"
+            (input)="onChange($any($event.target).value)"
+            (blur)="onTouched(); blur.emit()"
+            [disabled]="setDisabledState(_disabled)"
+            [readOnly]="setReadonlyState(_readOnly)"
+            [placeholder]="_hint"
+            [ngClass]="{ 'is-invalid': !isValid }"
+        />
+    }
+    <span class="field__label-wrap" aria-hidden="true">
+        <span class="field__label">{{ _placeholder }}</span>
+    </span>
+</div>

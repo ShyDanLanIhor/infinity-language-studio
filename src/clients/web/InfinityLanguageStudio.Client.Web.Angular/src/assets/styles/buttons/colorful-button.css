@@ -1,0 +1,150 @@
+.colorful-button {
+    padding: 0.6em 2em;
+    border: none;
+    outline: none;
+    color: rgb(255, 255, 255);
+    background: #111;
+    cursor: pointer;
+    position: relative;
+    z-index: 0;
+    border-radius: 10px;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  
+  .colorful-button::before {
+    content: "";
+    background: linear-gradient(
+      45deg,
+      #ff0000,
+      #ff7300,
+      #fffb00,
+      #48ff00,
+      #00ffd5,
+      #002bff,
+      #7a00ff,
+      #ff00c8,
+      #ff0000
+    );
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    background-size: 400%;
+    z-index: -1;
+    -webkit-filter: blur(5px);
+    filter: blur(5px);
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    animation: glowing-colorful-button 20s linear infinite;
+    transition: opacity 0.3s ease-in-out;
+    border-radius: 10px;
+  }
+  
+  @keyframes glowing-colorful-button {
+    0% {
+      background-position: 0 0;
+    }
+    50% {
+      background-position: 400% 0;
+    }
+    100% {
+      background-position: 0 0;
+    }
+  }
+  
+  .colorful-button::after {
+    z-index: -1;
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #222;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+  }
+
+  .colorful-button:disabled {
+    padding: 0.6em 2em;
+    border: none;
+    outline: none;
+    color: rgb(255, 255, 255);
+    background: #4b4545;
+    cursor: pointer;
+    position: relative;
+    z-index: 0;
+    border-radius: 10px;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+
+    opacity: 0.5;
+
+    cursor: not-allowed;
+  }
+
+  .colorful-button:disabled::before {
+    content: "";
+    background: linear-gradient(
+      45deg,
+      #ffffff,
+      #000000,
+      #ffffff,
+      #000000,
+      #ffffff,
+      #000000,
+      #ffffff,
+      #000000,
+      #ffffff
+    );
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    background-size: 400%;
+    z-index: -1;
+    -webkit-filter: blur(5px);
+    filter: blur(5px);
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    animation: glowing-colorful-button 20s linear infinite;
+    transition: opacity 0.3s ease-in-out;
+    border-radius: 10px;
+  }
+
+  .colorful-button:disabled::after {
+    z-index: -1;
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #222;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+  }
+
+  .colorful-button:hover:not(:disabled)::before {
+    transform: scale(1.15);
+    transition-duration: 0.6s;
+  }
+  .colorful-button:hover:not(:disabled)::after {
+    transform: scale(1.05);
+    transition-duration: 0.6s;
+  }
+
+
+  .colorful-button:active:not(:disabled) {
+    transform: scale(0.9);
+    transition-duration: 0.2s;
+  }
+
+  .colorful-button:active:not(:disabled)::before {
+    transform: scale(0.9);
+    transition-duration: 0.2s;
+  }
+
+  .colorful-button:active:not(:disabled)::after {
+    transform: scale(0.9);
+    transition-duration: 0.2s;
+  }

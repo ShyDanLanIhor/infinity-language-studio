@@ -1,0 +1,51 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Create news</h1>
+            <p>Here you can create news.</p>
+        </div>
+        <div class="form-container">
+            <form
+                [formGroup]="createNewsItemForm"
+                (ngSubmit)="createNewsItem()"
+            >
+                <div class="input-container" style="margin-top: 40px">
+                    <app-underlined-datetime-local-input
+                        formControlName="publishedDateTime"
+                        _placeholder="Published date time"
+                    />
+                </div>
+
+                <div class="input-container" style="margin-top: 40px">
+                    <app-underlined-text-input
+                        formControlName="name"
+                        _hint="e. g. News name"
+                        _placeholder="Name"
+                    />
+                </div>
+
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="content"
+                        _hint="e. g. News content"
+                        _placeholder="Content"
+                        [_multiline]="true"
+                    />
+                </div>
+
+                <markdown [data]="createNewsItemForm.value.content"></markdown>
+
+                <div class="button-container">
+                    <button
+                        type="submit"
+                        class="centered colorful-button"
+                        [disabled]="createNewsItemForm.invalid"
+                    >
+                        Create News
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+header {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    padding-bottom: 20px;
+    z-index: 2;
+}
+
+header:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    clip-path: polygon(100% 0, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0 0);
+    background: var(
+        --header-linear-gradient,
+        linear-gradient(to right, #000, #111, #333, #111, #000)
+    );
+    background-size: 500% 100%;
+    animation: gradientAnimation 20s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.header-studio-name {
+    color: var(--header-font-color, white);
+    flex: 1;
+    text-align: left;
+    padding-left: 10px;
+    font-size: 28px;
+    min-width: 198px;
+}
+
+nav {
+    color: var(--header-font-color, white);
+    flex: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.icons-container {
+    color: var(--header-font-color, white);
+    flex: 1;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Additional Styles for Phones */
+@media (max-width: 700px) {
+    header {
+        flex-direction: column;
+    }
+
+    .header-studio-name {
+        text-align: center;
+        padding-left: 0px;
+        margin: 10px;
+    }
+
+    .nav-dropdown {
+        display: flex;
+    }
+
+    nav {
+        display: none;
+    }
+}
+
+/* Additional Styles for Desktop */
+@media (min-width: 700px) {
+    .nav-dropdown {
+        display: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .header-studio-name {
+        font-size: 20px;
+    }
+}

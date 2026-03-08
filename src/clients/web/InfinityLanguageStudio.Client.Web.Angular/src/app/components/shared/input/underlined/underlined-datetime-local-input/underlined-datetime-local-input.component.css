@@ -1,0 +1,5 @@
+@import url('../common-underlined-styles.css');
+
+.field__input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}

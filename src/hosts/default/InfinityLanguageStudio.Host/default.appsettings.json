@@ -1,0 +1,33 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Aspire.Hosting.Dcp": "Warning"
+    }
+  },
+  "WebApiService": {
+    "Administrator": {
+      "UserName": "Admin",
+      "Password": "Administr@t0r",
+      "Email": "example@gmail.com"
+    },
+    "SmtpClient": {
+      "Host": "smtp.gmail.com",
+      "Port": 587,
+      "UserName": "example@gmail.com",
+      "Password": "example"
+    },
+    "App": {
+      "State": "Prod"
+    },
+    "Jwt": {
+      "Key": "shyryi-bohdan-jwt-very-secret-key"
+    },
+    "Google": {
+      "Maps": {
+        "ApiKey": "example"
+      }
+    }
+  }
+}

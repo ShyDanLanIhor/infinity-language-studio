@@ -1,0 +1,32 @@
+<div class="field field_{{ _version }}">
+    <label class="ha-screen-reader">{{ _placeholder }}</label>
+    <input
+        type="search"
+        class="field__input"
+        [placeholder]="_hint"
+        (input)="onSearch($event)"
+        [disabled]="setDisabledState(_disabled)"
+        [readOnly]="setReadonlyState(_readOnly)"
+    />
+
+    <span class="field__label-wrap" aria-hidden="true">
+        <span class="field__label">{{ _placeholder }}</span>
+    </span>
+
+    @if (!_disabled && !_readOnly) {
+        <div class="dropdown-container">
+            @for (option of filteredOptions; track $index) {
+                <label
+                    [class]="
+                        _isSelected(option)
+                            ? 'dropdown-selected-option'
+                            : 'dropdown-option'
+                    "
+                    (mousedown)="toggleOption(option)"
+                >
+                    {{ option.display }}
+                </label>
+            }
+        </div>
+    }
+</div>

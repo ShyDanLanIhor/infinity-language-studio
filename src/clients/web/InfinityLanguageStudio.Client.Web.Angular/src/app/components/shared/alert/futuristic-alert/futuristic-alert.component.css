@@ -1,0 +1,117 @@
+.alert-container {
+    display: flex;
+    flex-direction: row;
+    margin: 10px;
+    color: aliceblue;
+    justify-content: center;
+    align-items: center;
+}
+
+.alert-icon {
+    width: fit-content;
+    margin: 10px;
+}
+
+img {
+    max-width: 20px;
+    max-height: 20px;
+}
+
+.message-paragraph {
+    flex: 1;
+    margin: 10px;
+}
+
+.close-icon {
+    width: fit-content;
+    margin: 10px;
+}
+
+.alert-container-success {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(19, 232, 118, 0.3),
+        rgba(19, 232, 26, 0.3),
+        rgba(54, 233, 0, 0.3),
+        rgba(56, 168, 39, 0.3)
+    );
+    border: 4px solid green;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-success {
+    filter: brightness(0) saturate(100%) invert(89%) sepia(7%) saturate(1342%)
+        hue-rotate(87deg) brightness(75%) contrast(82%);
+}
+
+.alert-container-info {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(0, 123, 255, 0.3),
+        rgba(0, 100, 230, 0.3),
+        rgba(0, 150, 255, 0.3),
+        rgba(50, 180, 255, 0.3)
+    );
+    border: 4px solid blue;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-info {
+    filter: brightness(0) saturate(100%) invert(30%) sepia(95%) saturate(1200%)
+        hue-rotate(190deg) brightness(100%) contrast(102%);
+}
+
+.alert-container-warning {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(195, 192, 39, 0.3),
+        rgba(249, 246, 48, 0.3),
+        rgba(255, 251, 29, 0.3),
+        rgba(255, 251, 0, 0.3)
+    );
+    border: 4px solid yellow;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-warning {
+    filter: brightness(0) saturate(100%) invert(73%) sepia(92%) saturate(1267%)
+        hue-rotate(2deg) brightness(111%) contrast(102%);
+}
+
+.alert-container-danger {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(255, 0, 0, 0.3),
+        rgba(200, 0, 0, 0.3),
+        rgba(150, 0, 0, 0.3),
+        rgba(255, 50, 50, 0.3)
+    );
+    border: 4px solid red;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-danger {
+    filter: brightness(0) saturate(100%) invert(17%) sepia(94%) saturate(7481%)
+        hue-rotate(359deg) brightness(92%) contrast(116%);
+}
+
+@keyframes gradientAnimation {
+    0% {
+        background-position: 100% 0%;
+    }
+    100% {
+        background-position: 10% 0%;
+    }
+}

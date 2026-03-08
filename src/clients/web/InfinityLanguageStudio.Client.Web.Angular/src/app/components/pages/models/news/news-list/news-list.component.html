@@ -1,0 +1,58 @@
+<div class="image-container"></div>
+<div class="main-container">
+    @if (currentUser?.isAdministrator) {
+        <div
+            class="button-container menu-button-container"
+            style="margin-top: 40px"
+        >
+            <button
+                class="centered colorful-button menu-button"
+                style="margin-top: 20px"
+                (click)="createNewsItem()"
+            >
+                Create News
+            </button>
+        </div>
+    }
+    <div class="content-container">
+        <div class="news-item-list-container">
+            <h2>News</h2>
+            @if (newsItems.length > 0) {
+                @for (newsItem of newsItems; track newsItem.id) {
+                    <div class="news-item-card">
+                        <p>
+                            <strong>Published:</strong>
+                            {{
+                                getPublishedDateTime(newsItem.publishedDateTime)
+                            }}
+                        </p>
+                        <h1>{{ newsItem.name }}</h1>
+                        <markdown style="color: black">{{
+                            newsItem.description
+                        }}</markdown>
+                        @if (currentUser?.isAdministrator) {
+                            <div class="button-container menu-button-container">
+                                <button
+                                    class="centered colorful-button menu-button"
+                                    style="margin-top: 20px"
+                                    (click)="editNewsItem(newsItem.id)"
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    class="centered colorful-button menu-button"
+                                    style="margin-top: 20px"
+                                    (click)="deleteNewsItem(newsItem.id)"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            } @else {
+                <p class="no-news-items">No news.</p>
+            }
+        </div>
+    </div>
+</div>

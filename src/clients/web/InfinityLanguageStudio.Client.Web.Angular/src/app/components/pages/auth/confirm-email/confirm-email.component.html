@@ -1,0 +1,21 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Email confirmation</h1>
+        </div>
+        <div class="form-container">
+            <div class="confirmation-container">
+                @if (!errorMessage) {
+                    <app-futuristic-alert [_type]="AlertType.Success">
+                        Email successfully confirmed!
+                    </app-futuristic-alert>
+                } @else {
+                    <app-futuristic-alert [_type]="AlertType.Danger">
+                        Email confirmation failed: {{ errorMessage }}
+                    </app-futuristic-alert>
+                }
+            </div>
+        </div>
+    </div>
+</div>

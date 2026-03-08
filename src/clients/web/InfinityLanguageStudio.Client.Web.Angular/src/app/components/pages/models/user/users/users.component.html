@@ -1,0 +1,64 @@
+<div class="image-container"></div>
+<div class="main-container">
+    @if (currentUser.isAdministrator) {
+        <div
+            class="button-container menu-button-container"
+            style="margin-top: 110px"
+        >
+            <button
+                class="centered colorful-button menu-button"
+                style="margin-top: 20px"
+                (click)="createTeacher()"
+            >
+                Create Teacher
+            </button>
+        </div>
+    }
+    <div class="content-container">
+        <div class="user-list-container">
+            <h2>Users</h2>
+            @if (users.length > 0) {
+                @for (user of users; track user.id) {
+                    <div class="user-card">
+                        <h3>{{ user.userName }}</h3>
+                        @if (user.email) {
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                        }
+                        @if (user.person) {
+                            <p>
+                                <strong>Person:</strong>
+                                {{ user.person.fullName }}
+                            </p>
+                        }
+                        @if (user.isRolesLoaded) {
+                            <p>
+                                <strong>Roles:</strong>
+                                {{ user.roles.join(', ') }}
+                            </p>
+                        }
+                        @if (currentUser.isAdministrator) {
+                            @if (
+                                !user.isAdministrator ||
+                                user.id != currentUser.id
+                            ) {
+                                <div
+                                    class="button-container menu-button-container"
+                                >
+                                    <button
+                                        class="centered colorful-button menu-button"
+                                        style="margin-top: 20px"
+                                        (click)="deleteUser(user.id)"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            } @else {
+                <p class="no-users">No users.</p>
+            }
+        </div>
+    </div>
+</div>

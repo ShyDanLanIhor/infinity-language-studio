@@ -1,0 +1,57 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people",
+  "info": {
+    "singularName": "person",
+    "pluralName": "people",
+    "displayName": "Person"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nickname": {
+      "type": "string"
+    },
+    "prefix": {
+      "type": "string"
+    },
+    "firstName": {
+      "type": "string"
+    },
+    "middleName": {
+      "type": "string"
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "patronymicName": {
+      "type": "string"
+    },
+    "maidenName": {
+      "type": "string"
+    },
+    "suffix": {
+      "type": "string"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "person"
+    },
+    "teachingGroups": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::learning-group.learning-group",
+      "inversedBy": "teachers"
+    },
+    "learningGroups": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::learning-group.learning-group",
+      "inversedBy": "students"
+    }
+  }
+}

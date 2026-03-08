@@ -1,0 +1,100 @@
+<div class="image-container"></div>
+<div class="main-container">
+    @if (currentUser.isAdministrator || currentUser.isTeacher) {
+        <div
+            class="button-container menu-button-container"
+            style="margin-top: 110px"
+        >
+            <button
+                class="centered colorful-button menu-button"
+                style="margin-top: 20px"
+                (click)="createLessonTemplate()"
+            >
+                Create Lesson Template
+            </button>
+            <button
+                class="centered colorful-button menu-button"
+                style="margin-top: 20px"
+                (click)="goToUserLessons()"
+            >
+                Lessons
+            </button>
+        </div>
+    }
+    <div class="content-container">
+        <div class="lesson-template-list-container">
+            <h2>Lesson Templates</h2>
+            @if (lessonTemplates.length > 0) {
+                @for (
+                    lessonTemplate of lessonTemplates;
+                    track lessonTemplate.id
+                ) {
+                    <div class="lesson-template-card">
+                        <h3>{{ lessonTemplate.name }}</h3>
+                        <p>
+                            <strong>Owner:</strong>
+                            {{ lessonTemplate.owner.fullName }}
+                        </p>
+                        <p>
+                            <strong>Description:</strong>
+                            {{ lessonTemplate.description }}
+                        </p>
+                        @if (lessonTemplate.defaultTeachers.length !== 0) {
+                            <p><strong>Default Teachers:</strong></p>
+                            @for (
+                                teacher of lessonTemplate.defaultTeachers;
+                                track $index
+                            ) {
+                                <p>* {{ teacher.fullName }}</p>
+                            }
+                        }
+                        @if (lessonTemplate.defaultStudents.length !== 0) {
+                            <p><strong>Default Students:</strong></p>
+                            @for (
+                                student of lessonTemplate.defaultStudents;
+                                track $index
+                            ) {
+                                <p>* {{ student.fullName }}</p>
+                            }
+                        }
+                        @if (
+                            currentUser.isAdministrator || currentUser.isTeacher
+                        ) {
+                            <div class="button-container menu-button-container">
+                                <button
+                                    class="centered colorful-button menu-button"
+                                    style="margin-top: 20px"
+                                    (click)="createLesson(lessonTemplate.id)"
+                                >
+                                    Create Lesson
+                                </button>
+                                <button
+                                    class="centered colorful-button menu-button"
+                                    style="margin-top: 20px"
+                                    (click)="
+                                        editLessonTemplate(lessonTemplate.id)
+                                    "
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    class="centered colorful-button menu-button"
+                                    style="margin-top: 20px"
+                                    (click)="
+                                        deleteLessonTemplate(lessonTemplate.id)
+                                    "
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            } @else {
+                <p class="no-lesson-templates">
+                    No lesson templates available.
+                </p>
+            }
+        </div>
+    </div>
+</div>

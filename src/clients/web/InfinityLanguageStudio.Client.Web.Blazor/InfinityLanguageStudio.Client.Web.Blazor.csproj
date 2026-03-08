@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="default.appsettings.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\core\main\InfinityLanguageStudio.Main.App\InfinityLanguageStudio.Main.App.csproj" />
+    <ProjectReference Include="..\..\..\core\main\InfinityLanguageStudio.Main.Shared\InfinityLanguageStudio.Main.Shared.csproj" />
+    <ProjectReference Include="..\..\..\hosts\default\InfinityLanguageStudio.Host.ServiceDefaults\InfinityLanguageStudio.Host.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\hosts\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

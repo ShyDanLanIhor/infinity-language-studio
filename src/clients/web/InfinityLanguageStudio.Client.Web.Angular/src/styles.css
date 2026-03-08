@@ -1,0 +1,70 @@
+@import url('assets/styles/buttons/colorful-button.css');
+
+:root {
+    --primary-1: rgb(149, 245, 53);
+    --primary-2: rgb(34, 179, 27);
+    --primary-3: rgb(84, 192, 238);
+    --primary-4: rgb(20, 119, 155);
+    --primary-5: rgb(74, 35, 233);
+    --primary-6: rgb(104, 52, 224);
+
+    --secondary-1: rgb(214, 214, 164);
+    --secondary-2: rgb(200, 214, 52);
+    --secondary-3: rgb(239, 212, 36);
+    --secondary-4: rgb(188, 139, 13);
+    --secondary-5: rgb(189, 74, 16);
+    --secondary-6: rgb(224, 52, 106);
+    --secondary-7: rgb(233, 35, 35);
+
+    --text-primary-1: #000;
+    --text-primary-2: #fff;
+    --text-primary-3: #fff;
+    --text-primary-4: #fff;
+
+    --text-secondary-1: #000;
+    --text-secondary-2: #fff;
+    --text-secondary-3: #000;
+    --text-secondary-4: #fff;
+
+    --header-linear-gradient:
+        linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+        linear-gradient(
+            to right,
+            rgb(149, 245, 53),
+            rgb(34, 179, 27),
+            rgb(84, 192, 238),
+            rgb(74, 35, 233)
+        );
+    --header-background-color: black;
+    --header-font-color: azure;
+
+    --footer-linear-gradient:
+        linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+        linear-gradient(
+            to right,
+            rgb(142, 142, 142),
+            rgb(79, 79, 79),
+            rgb(75, 74, 74),
+            rgb(57, 57, 57)
+        );
+    --footer-background-color: black;
+    --footer-font-color: azure;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, 'Helvetica Neue', sans-serif;
+    font-size: medium;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+    padding: 0 !important;
+    background: none;
+    box-shadow: none;
+    padding: 0px;
+}

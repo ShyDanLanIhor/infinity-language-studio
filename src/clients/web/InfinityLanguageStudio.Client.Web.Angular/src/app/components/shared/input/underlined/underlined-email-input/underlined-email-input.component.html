@@ -1,0 +1,19 @@
+<div class="field field_{{ _version }}">
+    <label class="ha-screen-reader">{{ _placeholder }}</label>
+    <input
+        type="email"
+        class="field__input"
+        (input)="onChange($any($event.target).value)"
+        (blur)="onTouched(); blur.emit()"
+        [disabled]="setDisabledState(_disabled)"
+        [readOnly]="setReadonlyState(_readOnly)"
+        [placeholder]="_hint"
+        [ngClass]="{
+            'is-invalid':
+                controlDir.control?.touched && !controlDir.control?.valid,
+        }"
+    />
+    <span class="field__label-wrap" aria-hidden="true">
+        <span class="field__label">{{ _placeholder }}</span>
+    </span>
+</div>

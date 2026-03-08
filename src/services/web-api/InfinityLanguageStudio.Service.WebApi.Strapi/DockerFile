@@ -1,0 +1,17 @@
+FROM node:20-alpine AS build
+WORKDIR /app
+RUN apk add --no-cache python3 make g++ git
+COPY package*.json ./
+RUN npm ci
+COPY . .
+# Ensure uploads directory exists (Strapi local upload provider requirement)
+RUN mkdir -p public/uploads \
+	&& npm run build
+
+FROM node:20-alpine
+WORKDIR /app
+RUN apk add --no-cache python3 make g++ git
+ENV NODE_ENV=production
+COPY --from=build /app /app
+EXPOSE 1337
+CMD ["npm", "run", "start"]

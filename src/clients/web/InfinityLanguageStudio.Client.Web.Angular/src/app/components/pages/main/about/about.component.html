@@ -1,0 +1,37 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>About Us</h1>
+            <p>Our contact information you can see in page footer.</p>
+            <p>
+                You can also see our geolocation down at the bottom of this
+                page.
+            </p>
+        </div>
+        <div class="form-container">
+            <div class="about-container">
+                @if (isGoogleMapsLoaded) {
+                    <google-map
+                        height="500px"
+                        width="100%"
+                        [center]="center"
+                        [zoom]="zoom"
+                    >
+                        @for (marker of markers; track $index) {
+                            <map-marker
+                                [position]="marker.position"
+                                [title]="marker.title"
+                            >
+                            </map-marker>
+                        }
+                    </google-map>
+                } @else {
+                    <app-futuristic-alert [_type]="AlertType.Warning">
+                        <p>Google maps was not loaded.</p>
+                    </app-futuristic-alert>
+                }
+            </div>
+        </div>
+    </div>
+</div>

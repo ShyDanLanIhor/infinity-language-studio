@@ -1,0 +1,161 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Create {{ this.roleName }}</h1>
+            <p>
+                Please fill in the appropriate fields in order to register user
+                with role '{{ this.roleName }}'.
+            </p>
+        </div>
+        <div class="form-container">
+            <form [formGroup]="createUserForm" (ngSubmit)="registerUser()">
+                <div class="input-container">
+                    <app-underlined-text-input
+                        formControlName="username"
+                        _hint="e. g. ShyDanLanIhor"
+                        _placeholder="Username"
+                    />
+                    @if (
+                        createUserForm.get('username')?.errors &&
+                        createUserForm.get('username')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            @if (
+                                createUserForm
+                                    .get('username')
+                                    ?.hasError('pattern')
+                            ) {
+                                <p>
+                                    * Username must contain only numbers and
+                                    Latin letters.
+                                </p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('username')
+                                    ?.hasError('minlength')
+                            ) {
+                                <p>
+                                    * Username must contain at least of 4
+                                    letters length.
+                                </p>
+                            }
+                        </app-futuristic-alert>
+                    }
+                </div>
+                <div class="input-container">
+                    <app-underlined-password-input
+                        formControlName="password"
+                        _hint="e. g. ShyD@nL@nIh0r"
+                        _placeholder="Password"
+                    />
+                    @if (
+                        createUserForm.get('password')?.errors &&
+                        createUserForm.get('password')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('pattern')
+                            ) {
+                                <p>
+                                    * Password can contain only numbers, symbols
+                                    and Latin letters.
+                                </p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('minlength')
+                            ) {
+                                <p>
+                                    * Password must be at least 8 characters
+                                    length.
+                                </p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('hasUpperLetter')
+                            ) {
+                                <p>
+                                    * Password must have at least one upper case
+                                    letter.
+                                </p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('hasLowerLetter')
+                            ) {
+                                <p>
+                                    * Password must have at least one lower case
+                                    letter.
+                                </p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('hasNumber')
+                            ) {
+                                <p>* Password must have at least one number.</p>
+                            }
+                            @if (
+                                createUserForm
+                                    .get('password')
+                                    ?.hasError('hasNonAlphanumericCharacter')
+                            ) {
+                                <p>
+                                    * Password must have at least special
+                                    character.
+                                </p>
+                            }
+                        </app-futuristic-alert>
+                    }
+                </div>
+                <div class="input-container">
+                    <app-underlined-password-input
+                        formControlName="confirmPassword"
+                        _hint="e. g. ShyD@nL@nIh0r"
+                        _placeholder="Password Confirmation"
+                    />
+                    @if (
+                        createUserForm.hasError('passwordConfirmed') &&
+                        createUserForm.get('confirmPassword')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            <p>* Passwords do not match.</p>
+                        </app-futuristic-alert>
+                    }
+                </div>
+                <div class="input-container">
+                    <app-underlined-email-input
+                        formControlName="email"
+                        _hint="e. g. shydanlanihor@gmail.com"
+                        _placeholder="Email"
+                    />
+                    @if (
+                        createUserForm.get('email')?.errors &&
+                        createUserForm.get('email')?.value != ''
+                    ) {
+                        <app-futuristic-alert [_type]="AlertType.Warning">
+                            <p>* Email does not match the format.</p>
+                        </app-futuristic-alert>
+                    }
+                </div>
+
+                <div class="button-container">
+                    <button
+                        type="submit"
+                        class="centered colorful-button"
+                        [disabled]="createUserForm.invalid"
+                    >
+                        Create {{ this.roleName }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

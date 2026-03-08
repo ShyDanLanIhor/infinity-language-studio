@@ -1,0 +1,133 @@
+.image-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+        url('../../../../../assets/resources/components/pages/default/images/background-image.jpg');
+    background-size: cover;
+    background-position: center;
+
+    z-index: -1;
+}
+
+.main-container {
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.content-container {
+    margin-left: 5%;
+    margin-right: 5%;
+    margin-top: 2%;
+    margin-bottom: 5%;
+    max-width: 550px;
+    width: 90%;
+}
+
+.logo-image-container {
+    width: 100%; /* максимально ширина за батьківським контейнером */
+    max-width: 600px; /* можна обмежити, якщо потрібно */
+    aspect-ratio: 2 / 1; /* горизонтальний овал */
+    background: white;
+    border-radius: 50%; /* робимо овал */
+    overflow: hidden;
+    margin: 0 auto; /* центрування */
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo-image-container canvas {
+    width: 100%; /* canvas розтягується по ширині */
+    height: auto; /* пропорційно висота */
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.logo-image-container img {
+    width: 70%;
+    animation: gradientAnimation 3s infinite linear;
+}
+
+h1 {
+    text-align: center;
+}
+
+.activities-list {
+    list-style: none;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.activities-list li {
+    background: #f4f4f4;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: black;
+}
+
+.join-message {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: black;
+}
+
+.gradient-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.gradient-text {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 3s linear infinite;
+    background-image: linear-gradient(90deg, #007bff, #00c3ff, #007bff);
+    background-size: 200%;
+    font-size: 26px;
+    font-weight: bold;
+    text-align: center;
+}
+
+@keyframes shine {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes gradientAnimation {
+    0% {
+        filter: hue-rotate(0deg);
+    }
+    100% {
+        filter: hue-rotate(360deg);
+    }
+}

@@ -1,0 +1,132 @@
+.alert-container {
+    display: flex;
+    flex-direction: column;
+    margin: 10px;
+    color: aliceblue;
+}
+
+.alert-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: fit-content;
+}
+
+.alert-body {
+    display: flex;
+    flex-direction: row;
+}
+
+.alert-footer {
+    display: flex;
+    flex-direction: row;
+}
+
+.alert-icon {
+    width: fit-content;
+    margin: 10px;
+}
+
+img {
+    max-width: 30px;
+    max-height: 30px;
+}
+
+.message-paragraph {
+    flex: 1;
+    margin: 10px;
+}
+
+.close-icon {
+    width: fit-content;
+    margin: 10px;
+}
+
+.alert-container-success {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(19, 232, 118, 0.8),
+        rgba(19, 232, 26, 0.8),
+        rgba(54, 233, 0, 0.8),
+        rgba(56, 168, 39, 0.8)
+    );
+    border: 4px solid green;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-success {
+    filter: brightness(0) saturate(100%) invert(30%) sepia(98%) saturate(749%)
+        hue-rotate(93deg) brightness(50%) contrast(95%);
+}
+
+.alert-container-info {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(0, 123, 255, 0.8),
+        rgba(0, 100, 230, 0.8),
+        rgba(0, 150, 255, 0.8),
+        rgba(50, 180, 255, 0.8)
+    );
+    border: 4px solid blue;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-info {
+    filter: brightness(0) saturate(100%) invert(30%) sepia(95%) saturate(1200%)
+        hue-rotate(190deg) brightness(100%) contrast(102%);
+}
+
+.alert-container-warning {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(195, 192, 39, 0.8),
+        rgba(249, 246, 48, 0.8),
+        rgba(255, 251, 29, 0.8),
+        rgba(255, 251, 0, 0.8)
+    );
+    border: 4px solid yellow;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-warning {
+    filter: brightness(0) saturate(100%) invert(73%) sepia(92%) saturate(1267%)
+        hue-rotate(2deg) brightness(111%) contrast(102%);
+}
+
+.alert-container-danger {
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        rgba(255, 0, 0, 0.8),
+        rgba(200, 0, 0, 0.8),
+        rgba(150, 0, 0, 0.8),
+        rgba(255, 50, 50, 0.8)
+    );
+    border: 4px solid red;
+    background-size: 500% 100%;
+    animation: gradientAnimation 2s linear infinite;
+    animation-direction: alternate-reverse;
+}
+
+.alert-icon-danger {
+    filter: brightness(0) saturate(100%) invert(17%) sepia(94%) saturate(7481%)
+        hue-rotate(359deg) brightness(92%) contrast(116%);
+}
+
+@keyframes gradientAnimation {
+    0% {
+        background-position: 100% 0%;
+    }
+    100% {
+        background-position: 10% 0%;
+    }
+}

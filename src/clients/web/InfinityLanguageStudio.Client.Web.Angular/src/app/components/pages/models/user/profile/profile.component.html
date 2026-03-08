@@ -1,0 +1,99 @@
+<div class="image-container"></div>
+<div class="main-container">
+    <div class="content-container">
+        <div class="info-container">
+            <h1>Profile</h1>
+            <p>Here is displayed info about your account.</p>
+        </div>
+        <div class="form-container">
+            <div class="input-container">
+                <app-underlined-text-input
+                    _placeholder="User name"
+                    [_value]="currentUser?.userName || 'Empty'"
+                    [_readOnly]="true"
+                />
+            </div>
+            @if (currentUser?.email) {
+                <div class="input-container" style="margin-top: 30px">
+                    <app-underlined-text-input
+                        _placeholder="Email"
+                        [_value]="currentUser?.email || 'Empty'"
+                        [_readOnly]="true"
+                    />
+                </div>
+            }
+            @if (currentAppUser?.person) {
+                <div class="input-container" style="margin-top: 30px">
+                    <app-underlined-text-input
+                        _placeholder="Last name"
+                        [_value]="currentAppUser!.person!.lastName || 'Empty'"
+                        [_readOnly]="true"
+                    />
+                </div>
+                <div class="input-container" style="margin-top: 30px">
+                    <app-underlined-text-input
+                        _placeholder="First name"
+                        [_value]="currentAppUser!.person!.firstName || 'Empty'"
+                        [_readOnly]="true"
+                    />
+                </div>
+                @if (currentAppUser!.person!.patronymicName) {
+                    <div class="input-container" style="margin-top: 30px">
+                        <app-underlined-text-input
+                            _placeholder="Patronymic name"
+                            [_value]="
+                                currentAppUser!.person!.patronymicName ||
+                                'Empty'
+                            "
+                            [_readOnly]="true"
+                        />
+                    </div>
+                }
+            }
+            <div class="menu-button-container">
+                @if (!currentAppUser?.person) {
+                    <button
+                        class="centered colorful-button menu-button"
+                        style="margin-top: 20px"
+                        (click)="createPerson()"
+                    >
+                        Create person
+                    </button>
+                } @else if (currentAppUser) {
+                    <button
+                        class="centered colorful-button menu-button"
+                        style="margin-top: 20px"
+                        (click)="editPerson()"
+                    >
+                        Edit person
+                    </button>
+                }
+                @if (currentAppUser?.email && !currentAppUser?.emailConfirmed) {
+                    <button
+                        class="centered colorful-button menu-button"
+                        style="margin-top: 20px"
+                        (click)="sendEmailConfirmation()"
+                    >
+                        Confirm Email
+                    </button>
+                }
+                <button
+                    class="centered colorful-button menu-button"
+                    style="margin-top: 20px"
+                    (click)="goToUserLessons()"
+                >
+                    Lessons
+                </button>
+                @if (currentUser?.isAdministrator) {
+                    <button
+                        class="centered colorful-button menu-button"
+                        style="margin-top: 20px"
+                        (click)="goToUsers()"
+                    >
+                        Users
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

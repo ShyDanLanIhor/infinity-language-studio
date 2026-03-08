@@ -1,0 +1,112 @@
+img {
+    width: var(--width, 32px);
+    cursor: pointer;
+}
+
+img:hover {
+    transform: scale(1.15);
+    transition-duration: 0.6s;
+}
+
+img:active {
+    transform: scale(0.9);
+    transition-duration: 0.2s;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: var(--padding, 10px);
+}
+
+.options {
+    display: none;
+    clip-path: polygon(
+        50% 0%,
+        60% 15%,
+        100% 20%,
+        100% 100%,
+        0 100%,
+        0 20%,
+        40% 15%
+    );
+    padding-top: 30px;
+    padding-bottom: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.menu:focus .options {
+    background: var(--background, black);
+    display: flex;
+    flex-direction: column;
+    animation: flightOutAnimation 0.5s ease-out;
+
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+}
+
+.options:hover {
+    background: var(--background, black);
+    display: flex;
+    flex-direction: column;
+    animation: flightOutAnimation 0.5s ease-out;
+
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+}
+
+@keyframes flightOutAnimation {
+    100% {
+        transform: translateX(-50%);
+    }
+
+    0% {
+        transform: translateY(-80%) translateX(-50%) scale(0.1);
+    }
+}
+
+:host ::ng-deep .options a,
+:host ::ng-deep .options button {
+    border: transparent;
+    background-color: transparent;
+    text-decoration: none;
+    color: white;
+    cursor: pointer;
+    padding: 8px;
+    margin: 2px;
+    border-radius: 5%;
+    transition:
+        background-color 0.8s,
+        transform 0.3s;
+}
+
+:host ::ng-deep .options a:hover,
+:host ::ng-deep .options button:hover {
+    background: grey;
+    transform: scale(1.05);
+}
+
+:host ::ng-deep .options a:active,
+:host ::ng-deep .options button:active {
+    background: wheat;
+    transform: scale(0.9);
+}
+
+@media (max-width: 400px) {
+    :host ::ng-deep .options a,
+    :host ::ng-deep .options button {
+        font-size: 10px;
+    }
+
+    img {
+        width: var(--width, 24px);
+    }
+}

@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="InfinityLanguageStudio.Main.Domain.Entities.Person">
+    <Position X="11.75" Y="5" Width="1.75" />
+    <Members>
+      <Method Name="Person" Hidden="true" />
+    </Members>
+    <TypeIdentifier />
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Domain.Entities.Lesson">
+    <Position X="14.75" Y="5" Width="2" />
+    <Members>
+      <Method Name="GetDistinctStudents" Hidden="true" />
+      <Method Name="GetDistinctTeachers" Hidden="true" />
+      <Property Name="LearningGroups" Hidden="true" />
+      <Method Name="Lesson" Hidden="true" />
+      <Property Name="OwnerId" Hidden="true" />
+      <Property Name="TemplateId" Hidden="true" />
+    </Members>
+    <TypeIdentifier />
+    <ShowAsAssociation>
+      <Property Name="Owner" />
+      <Property Name="Template" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Domain.Entities.LessonTemplate">
+    <Position X="18" Y="5" Width="2.25" />
+    <Members>
+      <Method Name="Create" Hidden="true" />
+      <Property Name="DefaultLearningGroups" Hidden="true" />
+      <Method Name="GetDistinctDefaultStudents" Hidden="true" />
+      <Method Name="GetDistinctDefaultTeachers" Hidden="true" />
+      <Method Name="LessonTemplate" Hidden="true" />
+      <Property Name="OwnerId" Hidden="true" />
+    </Members>
+    <AssociationLine Name="Owner" Type="InfinityLanguageStudio.Main.Domain.Entities.Person" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="19.125" Y="6.81" />
+        <Point X="19.125" Y="7.954" />
+        <Point X="13.125" Y="7.954" />
+        <Point X="13.125" Y="7.579" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier />
+    <ShowAsAssociation>
+      <Property Name="Owner" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Domain.Entities.Publication">
+    <Position X="18" Y="11.25" Width="2.25" />
+    <Members>
+      <Method Name="Publication" Hidden="true" />
+    </Members>
+    <TypeIdentifier />
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Infra.Entities.AppPerson">
+    <Position X="11.75" Y="9" Width="1.75" />
+    <Members>
+      <Property Name="UserId" Hidden="true" />
+    </Members>
+    <InheritanceLine Type="InfinityLanguageStudio.Main.Domain.Entities.Person" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="12.062" Y="7.579" />
+        <Point X="12.062" Y="9" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAABAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Entities\AppPerson.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="User" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Infra.Entities.AppUser">
+    <Position X="14.75" Y="9" Width="2" />
+    <Members>
+      <Method Name="GetName" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAA=</HashCode>
+      <FileName>Entities\AppUser.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Person" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="InfinityLanguageStudio.Main.Domain.Entities.Message">
+    <Position X="18" Y="9" Width="2.25" />
+    <Members>
+      <Method Name="Message" Hidden="true" />
+    </Members>
+    <TypeIdentifier />
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

@@ -1,0 +1,31 @@
+@import url("child/styles/header-styles.css");
+@import url("child/styles/footer-styles.css");
+@import url("child/styles/header-nav-styles.css");
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    flex-direction: column;
+    z-index: -1;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    z-index: 0;
+}
+
+@keyframes gradientAnimation {
+    0% {
+        background-position: 100% 0%;
+    }
+    100% {
+        background-position: 10% 0%;
+    }
+}

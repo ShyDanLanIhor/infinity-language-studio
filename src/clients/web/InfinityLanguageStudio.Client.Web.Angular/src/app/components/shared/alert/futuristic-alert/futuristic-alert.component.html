@@ -1,0 +1,17 @@
+<div class="alert-container {{ _containerClass }}">
+    @if (_alertIconSrc != '') {
+        <img
+            class="alert-icon {{ _alertIconClass }}"
+            [src]="_alertIconSrc"
+            alt="Alert Icon"
+        />
+    }
+    <div class=".message-paragraph"><ng-content></ng-content></div>
+    @if (_closeable) {
+        <img
+            class="close-icon {{ _closeIconClass }}"
+            [src]="_closeIconSrc"
+            alt="Close Icon"
+        />
+    }
+</div>

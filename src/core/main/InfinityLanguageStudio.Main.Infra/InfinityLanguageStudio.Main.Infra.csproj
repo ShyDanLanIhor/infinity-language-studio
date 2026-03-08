@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="9.0.9" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\hosts\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" />
+    <ProjectReference Include="..\..\..\libs\shyryi\bases\core\infra\Shyryi.Infra.Base.EFCore\Shyryi.Infra.Base.EFCore.csproj" />
+    <ProjectReference Include="..\..\..\libs\shyryi\bases\core\infra\Shyryi.Infra.Base\Shyryi.Infra.Base.csproj" />
+    <ProjectReference Include="..\InfinityLanguageStudio.Main.App\InfinityLanguageStudio.Main.App.csproj" />
+    <ProjectReference Include="..\InfinityLanguageStudio.Main.Domain\InfinityLanguageStudio.Main.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
