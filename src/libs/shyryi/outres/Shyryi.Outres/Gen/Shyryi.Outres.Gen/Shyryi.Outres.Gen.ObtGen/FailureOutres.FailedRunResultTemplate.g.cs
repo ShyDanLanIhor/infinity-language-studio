@@ -38,5 +38,5 @@ public partial class FailureOutres<TValue> : FailureOutres, IRunOutcome, IRunRes
         return result.Value;
     }
 
-    public TValue Value { get; set; } = default !;
+    public TValue Value { get; set; } = default!;
 }

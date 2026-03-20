@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<CalendarLesson>]
 public static class WeeklyCalendarLessonAssembler
 {
-    [MappingMethod]
-    public static WeeklyCalendarLessonDto ToDto(this WeeklyCalendarLesson entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this WeeklyCalendarLessonDto dest, WeeklyCalendarLesson src)
     {
-        var dto = new WeeklyCalendarLessonDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

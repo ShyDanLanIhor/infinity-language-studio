@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<Publication>]
 public static class PublicationAssembler
 {
-    [MappingMethod]
-    public static PublicationDto ToDto(this Publication entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this PublicationDto dest, Publication src)
     {
-        var dto = new PublicationDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

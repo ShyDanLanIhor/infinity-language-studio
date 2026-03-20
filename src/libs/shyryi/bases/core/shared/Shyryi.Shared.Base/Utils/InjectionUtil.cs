@@ -20,12 +20,15 @@ public static class InjectionUtil
         public IDbDataContext? DbDataContext { get; set; }
     }
 
-    public static IEnumerable<InjectionPair> InjectBySameName<TDest, TSource>(TDest dest, TSource src, InjectionBySameNameRequest? request = null!)
+    public static InjectionPair[] InjectBySameName<TDest, TSource>(TDest dest, TSource src, InjectionBySameNameRequest? request = null!)
         where TDest : notnull
         where TSource : notnull
-        => InjectBySameName(typeof(TDest), dest, typeof(TSource), src, request);
+        => InjectBySameName(typeof(TDest), dest, typeof(TSource), src, request).ToArray();
 
-    public static IEnumerable<InjectionPair> InjectBySameName(Type destType, object dest, Type srcType, object src, InjectionBySameNameRequest? request = null!)
+    public static InjectionPair[] InjectBySameName(Type destType, object dest, Type srcType, object src, InjectionBySameNameRequest? request = null!)
+        => InjectBySameNameInternal(destType, dest, srcType, src, request).ToArray();
+
+    private static IEnumerable<InjectionPair> InjectBySameNameInternal(Type destType, object dest, Type srcType, object src, InjectionBySameNameRequest? request = null!)
     {
         request ??= new InjectionBySameNameRequest();
 
@@ -127,32 +130,41 @@ public static class InjectionUtil
         }
         else if (dbEntityInterface.IsAssignableFrom(simpleRequest.SrcType))
         {
-            var assembler = AssemblerProvider.GetAssemblerByEntityType(simpleRequest.SrcType);
-
-            if (assembler is not null)
+            var assemblerInfo = AssemblerProvider.GetAssemblerByEntityType(simpleRequest.SrcType);
+            if (assemblerInfo.HasValue)
             {
-                var mappingMethods = assembler.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                                              .Where(method => method.GetCustomAttribute<MappingMethodAttribute>() is not null)
-                                              .ToArray();
+                var creationMethodInfos = assemblerInfo.Value.GetDtoCreationMethodFor(simpleRequest.DestType).ToArray();
 
-                foreach (var mappingMethod in mappingMethods)
+                bool wasValueCreated = false;
+                object? value = null;
+                if (creationMethodInfos.Any())
                 {
-                    var parameters = mappingMethod.GetParameters();
-
-                    if (parameters.Length is not 1) continue;
-
-                    var parameter = parameters[0];
-
-                    if (parameter.ParameterType != simpleRequest.SrcType) continue;
-                    if (mappingMethod.ReturnType != simpleRequest.DestType) continue;
-
-                    var value = mappingMethod.Invoke(null, simpleRequest.SrcValue.ValueAsEnumerable().ToArray());
-
-                    return new SimpleInjectionUtil.GetSettableValueResult
+                    value = creationMethodInfos.Single().Invoke();
+                    wasValueCreated = true;
+                }
+                else
+                {
+                    var destParameterlessCtor = simpleRequest.DestType.GetConstructor(Type.EmptyTypes);
+                    if (destParameterlessCtor is not null)
                     {
-                        IsSettable = true,
-                        Value = value,
-                    };
+                        value = destParameterlessCtor.Invoke(null);
+                        wasValueCreated = true;
+                    }
+                }
+
+                if (wasValueCreated)
+                {
+                    var injectionMethodInfos = assemblerInfo.Value.GetDtoInjectionMethodFor(simpleRequest.DestType, simpleRequest.SrcType);
+                    foreach (var injectionMethodInfo in injectionMethodInfos)
+                    {
+                        injectionMethodInfo.Invoke(simpleRequest.SrcValue, value);
+
+                        return new SimpleInjectionUtil.GetSettableValueResult
+                        {
+                            IsSettable = true,
+                            Value = value,
+                        };
+                    }
                 }
             }
         }

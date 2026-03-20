@@ -1,5 +1,4 @@
 ﻿using Shyryi.Essentials.OutcomeResult.Interfaces;
-using Shyryi.Essentials.OutcomeResult.Utils;
 using Shyryi.Outres.Entities.OutresBases;
 using Shyryi.Shared.Base.IData;
 using Shyryi.Shared.Base.Interfaces;

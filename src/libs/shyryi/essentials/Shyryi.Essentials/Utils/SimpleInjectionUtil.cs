@@ -8,7 +8,10 @@ namespace Shyryi.Essentials.Utils;
 
 public static class SimpleInjectionUtil
 {
-    public static IEnumerable<InjectionPair> InjectBySameName(Type destType, object dest, Type srcType, object src)
+    public static InjectionPair[] InjectBySameName(Type destType, object dest, Type srcType, object src)
+        => InjectBySameNameInternal(destType, dest, srcType, src).ToArray();
+
+    private static IEnumerable<InjectionPair> InjectBySameNameInternal(Type destType, object dest, Type srcType, object src)
     {
         var destDataMembers = destType.GetDataMembers();
         var srcDataMembers = srcType.GetDataMembers();

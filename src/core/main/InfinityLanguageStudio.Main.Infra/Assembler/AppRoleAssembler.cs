@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Infra.Assembler;
 [AssemblerOf<AppRole>]
 public static class AppRoleAssembler
 {
-    [MappingMethod]
-    public static AppRoleDto ToDto(this AppRole entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this AppRoleDto dest, AppRole src)
     {
-        var dto = new AppRoleDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

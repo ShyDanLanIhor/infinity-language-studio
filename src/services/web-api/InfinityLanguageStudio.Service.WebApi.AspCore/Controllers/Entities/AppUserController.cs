@@ -3,6 +3,7 @@ using InfinityLanguageStudio.Main.Infra.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Main.Infra.IServices;
 using Microsoft.AspNetCore.Identity;
+using Shyryi.App.Base.IServices;
 using Shyryi.Shared.Base.Utils;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
 using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.ProvidedNameIdEntity;
@@ -23,13 +24,11 @@ public class AppUserController :
         UserManager = userManager;
     }
 
-    protected override async ValueTask<AppUserDto> InjectDtoInternalAsync(AppUserDto dto, AppUser entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
+    protected override async ValueTask InjectDtoAsync(AppUserDto dto, AppUser entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
     {
-        await base.InjectDtoInternalAsync(dto, entity, injectionRequest);
+        await base.InjectDtoAsync(dto, entity, injectionRequest);
 
         dto.IsRolesLoaded = true;
         dto.Roles = await UserManager.GetRolesAsync(entity);
-
-        return dto;
     }
 }

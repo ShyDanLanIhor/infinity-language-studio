@@ -36,5 +36,5 @@ public partial class SuccessOutres<TValue> : SuccessOutres, IRunOutcome, IRunRes
         return result.Value;
     }
 
-    public TValue Value { get; set; } = default !;
+    public TValue Value { get; set; } = default!;
 }

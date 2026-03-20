@@ -71,7 +71,7 @@ public class SameNameTypeConverter<TSource> :
         {
         });
 
-        return pairs.ToArray();
+        return pairs;
     }
 
     private bool HasParameterlessConstructor(Type? type)

@@ -31,37 +31,27 @@ public class ObtGen :
 
     static bool IsSyntaxTargetForGeneration(SyntaxNode node)
     {
-        var classSyntax = node as ClassDeclarationSyntax;
-
-        if (classSyntax is null or { AttributeLists.Count: 0 })
-        {
+        if (node is not ClassDeclarationSyntax classSyntax || classSyntax.AttributeLists.Count == 0)
             return false;
+
+        foreach (var attrList in classSyntax.AttributeLists)
+        {
+            if (attrList.Attributes.Count > 0)
+                return true;
         }
 
-        var attributes = classSyntax.AttributeLists
-                                    .SelectMany(list => list.Attributes)
-                                    .ToArray();
-
-        if (attributes.Length is 0)
-        {
-            return false;
-        }
-
-        return true;
+        return false;
     }
 
     static ClassDeclarationSyntax GetSemanticTargetForGeneration(GeneratorSyntaxContext context)
     {
         var classDeclarationSyntax = (ClassDeclarationSyntax)context.Node;
 
-        var attributeSyntaxes = classDeclarationSyntax.AttributeLists
+        var attributeSymbols = classDeclarationSyntax.AttributeLists
                                                       .SelectMany(list => list.Attributes)
+                                                      .Select(syntax => context.SemanticModel.GetSymbolInfo(syntax).Symbol as IMethodSymbol)
+                                                      .Where(symbol => symbol is not null)
                                                       .ToList();
-
-        var attributeSymbols = attributeSyntaxes.Select(syntax => context.SemanticModel.GetSymbolInfo(syntax).Symbol)
-                                                .Select(symbol => symbol as IMethodSymbol)
-                                                .Where(symbol => symbol is not null)
-                                                .ToList();
 
         var generateOutresByTemplateAttribute = AttributeSources.GenerateOutresByTemplateAttribute
                                                                 .FirstOrDefaultIn(attributeSymbols);
@@ -140,8 +130,6 @@ public class ObtGen :
             }
 
 
-            var templateSource = classDeclByTemplatePair.Value.SyntaxTree.ToString();
-
             var templateClassName = classDeclByTemplatePair.Value.Identifier.Text;
 
             var validGeneratedClassDeclByTemplatePairs = generatedClassDeclByTemplatePairs.Where(pair => SymbolEqualityComparer.Default.Equals(pair.Key, classDeclByTemplatePair.Key));
@@ -151,23 +139,35 @@ public class ObtGen :
 
             var oldTypeName = templateClassDecl.Identifier.Text;
 
+            // Pre-compute once — обидві гілки базового класу використовують однакові typeArgs
+            TypeSyntax[] typeArgs = null;
+            if (templateBaseClassDecl?.TypeParameterList != null)
+            {
+                typeArgs = templateBaseClassDecl.TypeParameterList.Parameters
+                    .Select(p => SyntaxFactory.ParseTypeName(p.Identifier.Text))
+                    .ToArray();
+            }
+
             foreach (var groupedValidGeneratedClassDeclByTemplatePair in groupedValidGeneratedClassDeclByTemplatePairs)
             {
+                // Усі пари в групі мають однаковий .Value (= ключ групи) — обчислюємо один раз
+                var generatedClassDecl = groupedValidGeneratedClassDeclByTemplatePair.Key;
+                var generatedClassModel = compilation.GetSemanticModel(generatedClassDecl.SyntaxTree);
+                var generatedClassSymbol = generatedClassModel.GetDeclaredSymbol(generatedClassDecl) as INamedTypeSymbol;
+
+                if (generatedClassSymbol is null) continue;
+
+                var generateAttrsList = generatedClassSymbol.GetAttributes()
+                    .Where(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attributeSymbol))
+                    .ToList();
+
                 var groupValidGeneratedClassDeclByTemplatePairs = groupedValidGeneratedClassDeclByTemplatePair.Value;
 
                 foreach (var groupValidGeneratedClassDeclByTemplatePair in groupValidGeneratedClassDeclByTemplatePairs)
                 {
-                    var generatedClassDecl = groupValidGeneratedClassDeclByTemplatePair.Value;
-
-                    var generatedClassModel = compilation.GetSemanticModel(generatedClassDecl.SyntaxTree);
-                    var generatedClassSymbol = generatedClassModel.GetDeclaredSymbol(generatedClassDecl) as INamedTypeSymbol;
-
-                    if (generatedClassSymbol is null) continue;
-
-                    var generateAttrs = generatedClassSymbol.GetAttributes().Where(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attributeSymbol));
                     var generateAttr = (AttributeData)null;
 
-                    foreach (var attr in generateAttrs)
+                    foreach (var attr in generateAttrsList)
                     {
                         var templateArg = attr.NamedArguments.FirstOrDefault(arg => arg.Key == AttributeSources.OutresTemplateAttribute.TemplatePropName).Value;
 
@@ -190,39 +190,19 @@ public class ObtGen :
                     TypeSyntax baseClassTypeSyntax;
                     if (!string.IsNullOrWhiteSpace(generatedClassParentName))
                     {
-                        if (templateBaseClassDecl?.TypeParameterList != null)
-                        {
-                            var typeArgs = templateBaseClassDecl.TypeParameterList.Parameters
-                                .Select(p => SyntaxFactory.ParseTypeName(p.Identifier.Text))
-                                .ToArray();
-
-                            baseClassTypeSyntax = SyntaxFactory.GenericName(
+                        baseClassTypeSyntax = typeArgs != null
+                            ? (TypeSyntax)SyntaxFactory.GenericName(
                                 SyntaxFactory.Identifier(generatedClassParentName),
-                                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArgs))
-                            );
-                        }
-                        else
-                        {
-                            baseClassTypeSyntax = SyntaxFactory.IdentifierName(generatedClassParentName);
-                        }
+                                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArgs)))
+                            : SyntaxFactory.IdentifierName(generatedClassParentName);
                     }
                     else
                     {
-                        if (templateBaseClassDecl?.TypeParameterList != null)
-                        {
-                            var typeArgs = templateBaseClassDecl.TypeParameterList.Parameters
-                                .Select(p => SyntaxFactory.ParseTypeName(p.Identifier.Text))
-                                .ToArray();
-
-                            baseClassTypeSyntax = SyntaxFactory.GenericName(
+                        baseClassTypeSyntax = typeArgs != null
+                            ? (TypeSyntax)SyntaxFactory.GenericName(
                                 generatedClassDecl.Identifier,
-                                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArgs))
-                            );
-                        }
-                        else
-                        {
-                            baseClassTypeSyntax = SyntaxFactory.IdentifierName(generatedClassDecl.Identifier);
-                        }
+                                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArgs)))
+                            : SyntaxFactory.IdentifierName(generatedClassDecl.Identifier);
                     }
 
                     var baseTypes = templateClassDecl.BaseList?.Types
@@ -254,15 +234,17 @@ public class ObtGen :
                     var typeParams = templateClassDecl.TypeParameterList;
                     var constraints = templateClassDecl.ConstraintClauses;
 
-                    // Замінюємо internal на public
-                    var updatedModifiers = modifiers
-                        .Where(m => m.Kind() != SyntaxKind.InternalKeyword)
-                        .ToList();
-
-                    if (!updatedModifiers.Any(m => m.Kind() == SyntaxKind.PublicKeyword))
+                    // Замінюємо internal на public (один прохід)
+                    var updatedModifiers = new List<SyntaxToken>(modifiers.Count);
+                    var hasPublic = false;
+                    foreach (var m in modifiers)
                     {
-                        updatedModifiers.Insert(0, SyntaxFactory.Token(SyntaxKind.PublicKeyword));
+                        if (m.Kind() == SyntaxKind.InternalKeyword) continue;
+                        if (m.Kind() == SyntaxKind.PublicKeyword) hasPublic = true;
+                        updatedModifiers.Add(m);
                     }
+                    if (!hasPublic)
+                        updatedModifiers.Insert(0, SyntaxFactory.Token(SyntaxKind.PublicKeyword));
 
                     var newGeneratedClassDecl = SyntaxFactory.ClassDeclaration(generatedClassName)
                         .WithModifiers(SyntaxFactory.TokenList(updatedModifiers))                       // модифікатори з шаблону + partial
@@ -270,15 +252,14 @@ public class ObtGen :
                         .WithTypeParameterList(typeParams)              // generic-параметри
                         .WithConstraintClauses(constraints);
 
-                    // Підставляємо новий BaseList у клас
-                    newGeneratedClassDecl = newGeneratedClassDecl.WithBaseList(newBaseList);
-
                     // Видаляємо атрибути [OutresTemplate(...)], якщо вони є
                     var filteredAttrLists = templateClassDecl.AttributeLists
                                                              .Where(attrList =>
                                                                  !attrList.Attributes.Any(attr =>
-                                                                     attr.Name.ToString() == "OutresTemplate" ||
-                                                                     attr.Name.ToString().EndsWith(".OutresTemplate")))
+                                                                 {
+                                                                     var name = attr.Name.ToString();
+                                                                     return name == "OutresTemplate" || name.EndsWith(".OutresTemplate");
+                                                                 }))
                                                              .ToList();
 
                     newGeneratedClassDecl = newGeneratedClassDecl.WithAttributeLists(SyntaxFactory.List(filteredAttrLists));
@@ -304,8 +285,8 @@ public class ObtGen :
                                                                     .FirstOrDefault();
 
                     var rewriter = new ReplaceTypeRewriter(templateClassDecl.Identifier.Text, generatedClassName);
-                    var rewrittenMembers = templateClassDecl.Members.Select(m => (MemberDeclarationSyntax)rewriter.Visit(m)).ToList();
-                    newGeneratedClassDecl = newGeneratedClassDecl.WithMembers(SyntaxFactory.List(rewrittenMembers));
+                    newGeneratedClassDecl = newGeneratedClassDecl.WithMembers(
+                        SyntaxFactory.List(templateClassDecl.Members.Select(m => (MemberDeclarationSyntax)rewriter.Visit(m))));
 
                     MemberDeclarationSyntax memberToAddToTemplate;
 
@@ -343,8 +324,7 @@ public class ObtGen :
                     // Створюємо CompilationUnit
                     var templateCompilationUnit = SyntaxFactory.CompilationUnit()
                                                                .WithUsings(SyntaxFactory.List(templateUsings))
-                                                               .WithMembers(SyntaxFactory.SingletonList(memberToAddToTemplate))
-                                                               .NormalizeWhitespace();
+                                                               .WithMembers(SyntaxFactory.SingletonList(memberToAddToTemplate));
 
                     // Генеруємо фінальний код
                     var generatedTemplateSource = templateCompilationUnit.NormalizeWhitespace().ToFullString();
@@ -373,6 +353,8 @@ public class ObtGen :
 
             if (symbol is null) continue;
 
+            var sourceText = classDecl.SyntaxTree.ToString();
+
             foreach (var attr in symbol.GetAttributes())
             {
                 if (!SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attributeSymbol)) continue;
@@ -383,17 +365,13 @@ public class ObtGen :
 
                 if (templateValue is null) continue;
 
-                var sourceText = classDecl.SyntaxTree.ToString();
+                if (!sourceText.Contains(templateValue.Name)) continue;
 
                 if (!result.TryGetValue(templateValue, out var list))
                 {
-                    if (!sourceText.Contains(templateValue.Name)) continue;
-
                     list = new List<ClassDeclarationSyntax>();
                     result[templateValue] = list;
                 }
-
-                if (!sourceText.Contains(templateValue.Name)) continue;
 
                 list.Add(classDecl);
             }
@@ -450,10 +428,6 @@ public class ObtGen :
 
         if (symbol is null) return;
 
-        // Використовуй newCompilation
-        var classModel = newCompilation.GetSemanticModel(syntaxTree);
-
-        // Або, якщо classDecl зі старого дерева, то знайди відповідний вузол у новому дереві
         var newRoot = syntaxTree.GetRoot();
         var newClassDecl = newRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                                  .FirstOrDefault(c => c.Identifier.Text == classDecl.Identifier.Text);

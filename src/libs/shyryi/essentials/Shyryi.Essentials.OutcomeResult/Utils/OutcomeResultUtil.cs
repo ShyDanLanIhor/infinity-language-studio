@@ -5,7 +5,7 @@ namespace Shyryi.Essentials.OutcomeResult.Utils;
 
 public static class OutcomeResultUtil
 {
-    public static bool IsSuccessed(this IRunOutcome outcome) => outcome.State is OutcomeState.Success;
+    internal static bool IsSuccessedInternal(this IRunOutcome outcome) => outcome.State is OutcomeState.Success;
 
-    public static bool IsFailed(this IRunOutcome outcome) => outcome.State is OutcomeState.Failure;
+    internal static bool IsFailedInternal(this IRunOutcome outcome) => outcome.State is OutcomeState.Failure;
 }

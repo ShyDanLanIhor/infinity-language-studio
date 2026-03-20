@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\essentials\Shyryi.Essentials.OutcomeResult\Shyryi.Essentials.OutcomeResult.csproj" />
+    <ProjectReference Include="..\..\..\essentials\Shyryi.Essentials\Shyryi.Essentials.csproj" />
+    <ProjectReference Include="..\..\..\outres\Shyryi.Outres\Shyryi.Outres.csproj" />
+    <ProjectReference Include="..\..\..\extras\Shyryi.Extras.Castle\Shyryi.Extras.Castle.csproj" />
+  </ItemGroup>
+
+</Project>

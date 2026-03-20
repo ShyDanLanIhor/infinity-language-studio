@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<LearningGroup>]
 public static class LearningGroupAssembler
 {
-    [MappingMethod]
-    public static LearningGroupDto ToDto(this LearningGroup entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this LearningGroupDto dest, LearningGroup src)
     {
-        var dto = new LearningGroupDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

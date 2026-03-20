@@ -11,5 +11,5 @@ public partial class CausedErrorOutres<TCause, TValue> : ErrorOutres<TValue>, IR
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }

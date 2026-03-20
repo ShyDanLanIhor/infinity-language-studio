@@ -116,6 +116,8 @@ public class ReplaceTypeRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitObjectCreationExpression(ObjectCreationExpressionSyntax node)
     {
         var newType = ReplaceType(node.Type);
+        if (ReferenceEquals(newType, node.Type))
+            return node;
         return node.WithType(newType);
     }
 }

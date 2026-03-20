@@ -1,13 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Shyryi.App.Base.IRepos;
-using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.Interfaces.WithId;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Infra.Base.IServices;
 using Shyryi.Infra.Base.Repos;
 using Shyryi.Shared.Base.Entities.Requests;
 using Shyryi.Shared.Base.Interfaces;
-using Shyryi.Shared.Base.Utils;
+using Shyryi.WebApi.Base.AspNetCore.Controllers.Bases;
 using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.Entity;
@@ -15,7 +14,7 @@ namespace Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.Entity;
 public abstract partial class EntityControllerBase<TContext>
 {
     public abstract class Readonly<TRepo, TEntity, TDto, TId> :
-        EntityControllerBase<TContext>,
+        DbInjectionControllerBase<TContext, TEntity, TDto>,
         IEntityServiceProxy<TContext>.Readonly<TRepo, TEntity, TDto, TId>
         where TRepo : IEntityRepo<TContext>.Retrieving.RetrieveAll<TEntity>,
                       IEntityRepo<TContext>.Retrieving.RetrieveWhere<TEntity>,
@@ -26,33 +25,11 @@ public abstract partial class EntityControllerBase<TContext>
         where TDto : class
         where TId : notnull
     {
-        protected IInjectionService<TEntity, TDto> Injection => this;
-
         public Readonly(IOutresActionResultProvider outres, TContext dbDataContext) :
             base(outres, dbDataContext)
         {
 
         }
-
-        protected virtual ValueTask<TEntity> InjectEntityInternalAsync(TEntity entity, TDto dto, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
-        {
-            InjectionUtil.InjectBySameName(entity, dto, injectionRequest).ToArray();
-
-            return ValueTask.FromResult(entity);
-        }
-
-        ValueTask<TEntity> IInjectionService<TEntity, TDto>.InjectEntityAsync(TEntity entity, TDto dto, InjectionUtil.InjectionBySameNameRequest? injectionRequest)
-            => InjectEntityInternalAsync(entity, dto, injectionRequest);
-
-        protected virtual ValueTask<TDto> InjectDtoInternalAsync(TDto dto, TEntity entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
-        {
-            InjectionUtil.InjectBySameName(dto, entity, injectionRequest).ToArray();
-
-            return ValueTask.FromResult(dto);
-        }
-
-        ValueTask<TDto> IInjectionService<TEntity, TDto>.InjectDtoAsync(TDto dto, TEntity entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest)
-            => InjectDtoInternalAsync(dto, entity, injectionRequest);
 
         public abstract TRepo Repo { get; }
 

@@ -11,5 +11,5 @@ public partial class CausedErrorOutres<TCause> : ErrorOutres, IRunOutcome, IRunC
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }

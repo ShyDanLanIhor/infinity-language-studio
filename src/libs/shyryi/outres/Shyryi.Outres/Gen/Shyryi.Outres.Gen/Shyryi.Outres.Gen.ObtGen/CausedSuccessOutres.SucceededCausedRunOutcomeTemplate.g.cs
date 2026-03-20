@@ -13,5 +13,5 @@ public partial class CausedSuccessOutres<TCause> : SuccessOutres, IRunOutcome, I
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }

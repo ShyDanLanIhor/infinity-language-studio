@@ -1,7 +1,7 @@
 ﻿namespace Shyryi.Essentials.Attributes;
 
 [AttributeUsage(AttributeTargets.Method)]
-public class MappingMethodAttribute :
+public class DtoInjectionMethodAttribute :
     Attribute
 {
 }

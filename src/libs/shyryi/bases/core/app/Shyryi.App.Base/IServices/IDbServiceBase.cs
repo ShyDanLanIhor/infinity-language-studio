@@ -7,7 +7,7 @@ public interface IDbServiceBase<TContext>
 {
     protected TContext DbDataContext { get; }
 
-    public Func<Type, object?> ServiceProvider => type =>
+    protected Func<Type, object?> ServiceProvider => type =>
     {
         if (type == typeof(TContext)) return DbDataContext;
 

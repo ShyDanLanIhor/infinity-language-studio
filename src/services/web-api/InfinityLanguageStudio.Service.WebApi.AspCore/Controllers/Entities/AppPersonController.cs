@@ -4,6 +4,7 @@ using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Main.Infra.IServices;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Essentials.Utils;
 using Shyryi.Essentials.Utils.Primitive;
@@ -53,7 +54,7 @@ public class AppPersonController :
         var dtos = new List<AppPersonDto>(people.Length);
         foreach (var person in people)
         {
-            var dto = await Injection.FromEntityAsync(person);
+            var dto = await this.ToDtoAsync(person);
             dtos.Add(dto);
         }
 
@@ -71,7 +72,7 @@ public class AppPersonController :
         var entity = await DbDataContext.DbEntity<AppPerson>().FirstOrDefaultAsync(e => e.UserId == id);
         if (entity is null) return NotFoundOutres.WithMessage<AppPersonDto>("Could not find");
 
-        var dto = await Injection.FromEntityAsync(entity);
+        var dto = await this.ToDtoAsync(entity);
 
         return SuccessOutres.WithValue(dto);
     }

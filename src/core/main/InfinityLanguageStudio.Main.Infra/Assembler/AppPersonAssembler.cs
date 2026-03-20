@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Infra.Assembler;
 [AssemblerOf<AppPerson>]
 public static class AppPersonAssembler
 {
-    [MappingMethod]
-    public static AppPersonDto ToDto(this AppPerson entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this AppPersonDto dest, AppPerson src)
     {
-        var dto = new AppPersonDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

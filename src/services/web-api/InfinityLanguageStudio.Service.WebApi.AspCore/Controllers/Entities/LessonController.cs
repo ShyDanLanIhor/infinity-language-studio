@@ -5,6 +5,7 @@ using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Outres.Entities.OutresBases;
 using Shyryi.Shared.Base.Entities.Requests;
@@ -85,7 +86,8 @@ public class LessonController :
         var dtos = new LessonDto[lessons.Length];
         for (int index = 0; index < lessons.Length; index++)
         {
-            dtos[index] = await Injection.FromEntityAsync(lessons[index]);
+            var lesson = lessons[index];
+            dtos[index] = await this.ToDtoAsync(lesson);
         }
 
         return SuccessOutres.WithValue(dtos);

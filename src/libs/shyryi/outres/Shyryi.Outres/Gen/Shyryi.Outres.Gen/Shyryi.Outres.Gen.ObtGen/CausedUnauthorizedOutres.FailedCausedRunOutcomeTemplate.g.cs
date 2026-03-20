@@ -11,5 +11,5 @@ public partial class CausedUnauthorizedOutres<TCause> : UnauthorizedOutres, IRun
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }

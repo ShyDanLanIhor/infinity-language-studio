@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<YearMonth>]
 public static class YearMonthAssembler
 {
-    [MappingMethod]
-    public static YearMonthDto ToDto(this YearMonth entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this YearMonthDto dest, YearMonth src)
     {
-        var dto = new YearMonthDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

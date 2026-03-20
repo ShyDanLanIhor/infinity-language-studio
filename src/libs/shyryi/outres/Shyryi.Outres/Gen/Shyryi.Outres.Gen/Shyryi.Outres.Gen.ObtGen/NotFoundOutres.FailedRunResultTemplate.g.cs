@@ -38,5 +38,5 @@ public partial class NotFoundOutres<TValue> : NotFoundOutres, IRunOutcome, IRunR
         return result.Value;
     }
 
-    public TValue Value { get; set; } = default !;
+    public TValue Value { get; set; } = default!;
 }

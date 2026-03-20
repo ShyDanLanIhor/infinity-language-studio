@@ -5,7 +5,6 @@ using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.Interfaces.WithId;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Essentials.OutcomeResult.Mappers;
-using Shyryi.Essentials.OutcomeResult.Utils;
 using Shyryi.Outres.Entities.OutresBases;
 using Shyryi.Shared.Base.Entities.Requests;
 using Shyryi.Shared.Base.IData;
@@ -53,7 +52,7 @@ public interface IEntityServiceProxy<TContext> :
             {
                 var entity = entitiesResult.Value[index];
 
-                dtos[index] = await FromEntityAsync(entity, GetDefaultInjectionRequest());
+                dtos[index] = await this.ToDtoAsync(entity, GetDefaultInjectionRequest());
             }
 
             var result = SuccessOutres.WithValue(dtos);
@@ -79,7 +78,7 @@ public interface IEntityServiceProxy<TContext> :
             {
                 var entity = entitiesResult.Value[index];
 
-                dtos[index] = await FromEntityAsync(entity, GetDefaultInjectionRequest());
+                dtos[index] = await this.ToDtoAsync(entity, GetDefaultInjectionRequest());
             }
 
             var result = SuccessOutres.WithValue(dtos);
@@ -96,7 +95,7 @@ public interface IEntityServiceProxy<TContext> :
 
             if (entityResult.IsFailed()) return entityResult.MapRunResult((TDto?)null);
 
-            var dto = await FromEntityAsync(entityResult.Value, GetDefaultInjectionRequest());
+            var dto = await this.ToDtoAsync(entityResult.Value, GetDefaultInjectionRequest());
 
             var result = SuccessOutres.WithValue(dto);
 
@@ -123,7 +122,7 @@ public interface IEntityServiceProxy<TContext> :
         {
             var dto = request.Data;
 
-            var entity = await FromDtoAsync(dto, GetDefaultInjectionRequest());
+            var entity = await this.ToEntityAsync(dto, GetDefaultInjectionRequest());
 
             if (entity is null)
             {
@@ -190,7 +189,7 @@ public interface IEntityServiceProxy<TContext> :
 
             if (entityResult is NotFoundOutres)
             {
-                entity = await FromDtoAsync(dto, GetDefaultInjectionRequest());
+                entity = await this.ToEntityAsync(dto, GetDefaultInjectionRequest());
             }
             else if (entityResult.IsFailed())
             {

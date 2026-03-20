@@ -1,0 +1,9 @@
+using Shyryi.Extras.Castle.Interceptors;
+
+namespace Shyryi.UI.MVVM.Base;
+
+public interface IDtoProxyChainProvider<TDto>
+    where TDto : class, new()
+{
+    IInterceptorNode? Build(TDto original);
+}

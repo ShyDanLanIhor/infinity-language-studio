@@ -4,6 +4,7 @@ using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
 using Microsoft.AspNetCore.Mvc;
+using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Infra.Base.Repos;
 using Shyryi.Outres.Entities.OutresBases;
@@ -44,7 +45,8 @@ public class PublicationController :
         var dtos = new PublicationDto[publications.Length];
         for (int index = 0; index < publications.Length; index++)
         {
-            dtos[index] = await Injection.FromEntityAsync(publications[index]);
+            var publication = publications[index];
+            dtos[index] = await this.ToDtoAsync(publication);
         }
 
         return SuccessOutres.WithValue(dtos);

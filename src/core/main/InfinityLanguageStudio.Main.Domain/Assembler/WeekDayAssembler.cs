@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<WeekDay>]
 public static class WeekDayAssembler
 {
-    [MappingMethod]
-    public static WeekDayDto ToDto(this WeekDay entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this WeekDayDto dest, WeekDay src)
     {
-        var dto = new WeekDayDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

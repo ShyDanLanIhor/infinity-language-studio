@@ -9,13 +9,9 @@ namespace InfinityLanguageStudio.Main.Domain.Assembler;
 [AssemblerOf<Lesson>]
 public static class LessonAssembler
 {
-    [MappingMethod]
-    public static LessonDto ToDto(this Lesson entity)
+    [DtoInjectionMethod]
+    public static void InjectEntity(this LessonDto dest, Lesson src)
     {
-        var dto = new LessonDto();
-
-        InjectionUtil.InjectBySameName(dto, entity);
-
-        return dto;
+        InjectionUtil.InjectBySameName(dest, src);
     }
 }

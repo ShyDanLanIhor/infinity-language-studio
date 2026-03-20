@@ -143,6 +143,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InfinityLanguageStudio.Host
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InfinityLanguageStudio.Host.Angular.ServiceDefaults", "src\hosts\angular\InfinityLanguageStudio.Host.Angular.ServiceDefaults\InfinityLanguageStudio.Host.Angular.ServiceDefaults.csproj", "{F8FF88FC-D0DD-5590-1BCE-87236D94C2EF}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ui", "ui", "{DCB68749-8143-44FC-81E6-7B7243B1E63B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shyryi.UI.MVVM.Base", "src\libs\shyryi\bases\ui\Shyryi.UI.MVVM.Base\Shyryi.UI.MVVM.Base.csproj", "{C2952497-9D61-47F9-A608-A348B848FF0F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -289,6 +293,10 @@ Global
 		{F8FF88FC-D0DD-5590-1BCE-87236D94C2EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8FF88FC-D0DD-5590-1BCE-87236D94C2EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8FF88FC-D0DD-5590-1BCE-87236D94C2EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2952497-9D61-47F9-A608-A348B848FF0F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2952497-9D61-47F9-A608-A348B848FF0F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2952497-9D61-47F9-A608-A348B848FF0F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2952497-9D61-47F9-A608-A348B848FF0F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -362,6 +370,8 @@ Global
 		{C1669F5D-3311-406F-B15F-8CC89CA0E96A} = {FB15066E-7F5D-4D90-B55E-04979E81902D}
 		{371471B7-55B4-253F-374B-7ADCF778D94F} = {C1669F5D-3311-406F-B15F-8CC89CA0E96A}
 		{F8FF88FC-D0DD-5590-1BCE-87236D94C2EF} = {C1669F5D-3311-406F-B15F-8CC89CA0E96A}
+		{DCB68749-8143-44FC-81E6-7B7243B1E63B} = {E456308E-794B-4B97-9AAC-1A4D53637E67}
+		{C2952497-9D61-47F9-A608-A348B848FF0F} = {DCB68749-8143-44FC-81E6-7B7243B1E63B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {5F25B650-4F0A-4E48-9D58-73D08A7F0990}

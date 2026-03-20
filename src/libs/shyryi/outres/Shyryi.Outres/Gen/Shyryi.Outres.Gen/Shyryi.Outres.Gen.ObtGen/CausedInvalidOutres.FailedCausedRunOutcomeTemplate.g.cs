@@ -12,5 +12,5 @@ public partial class CausedInvalidOutres<TCause> : InvalidOutres, IRunOutcome, I
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }

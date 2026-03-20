@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(mkdir -p \"tmp-consumer-test\")",
+      "Bash(dotnet new *)"
+    ]
+  }
+}

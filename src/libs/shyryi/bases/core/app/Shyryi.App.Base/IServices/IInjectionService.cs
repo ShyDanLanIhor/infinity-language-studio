@@ -1,4 +1,5 @@
-﻿using Shyryi.Shared.Base.Utils;
+﻿using Shyryi.Shared.Base.Entities.Providers;
+using Shyryi.Shared.Base.Utils;
 
 namespace Shyryi.App.Base.IServices;
 
@@ -6,35 +7,31 @@ public interface IInjectionService<TEntity, TDto>
     where TEntity : notnull
     where TDto : notnull
 {
-    public ValueTask<TEntity> FromDtoAsync(TDto dto, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
+    public ValueTask InjectEntityAsync(TEntity entity, TDto dto, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
     {
-        var entity = CreateEmptyEntity();
+        AssemblerProvider.InjectEntityGeneric(entity, dto);
 
-        return InjectEntityAsync(entity, dto, injectionRequest);
+        return ValueTask.CompletedTask;
     }
 
-    public ValueTask<TEntity> InjectEntityAsync(TEntity entity, TDto dto, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
+    public ValueTask InjectDtoAsync(TDto dto, TEntity entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
     {
-        InjectionUtil.InjectBySameName(entity, dto, injectionRequest).ToArray();
+        AssemblerProvider.InjectDtoGeneric(dto, entity);
+
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask<TEntity> CreateNewEntityAsync(TDto dto)
+    {
+        var entity = AssemblerProvider.CreateEntityGeneric<TEntity, TDto>(dto);
 
         return ValueTask.FromResult(entity);
     }
 
-    public ValueTask<TDto> FromEntityAsync(TEntity entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
+    public ValueTask<TDto> CreateNewDtoAsync(TEntity entity)
     {
-        var dto = CreateEmptyDto();
-
-        return InjectDtoAsync(dto, entity, injectionRequest);
-    }
-
-    public ValueTask<TDto> InjectDtoAsync(TDto dto, TEntity entity, InjectionUtil.InjectionBySameNameRequest? injectionRequest = null)
-    {
-        InjectionUtil.InjectBySameName(dto, entity, injectionRequest).ToArray();
+        var dto = AssemblerProvider.CreateDtoGeneric<TDto, TEntity>();
 
         return ValueTask.FromResult(dto);
     }
-
-    public TEntity CreateEmptyEntity() => Activator.CreateInstance<TEntity>();
-
-    public TDto CreateEmptyDto() => Activator.CreateInstance<TDto>();
 }

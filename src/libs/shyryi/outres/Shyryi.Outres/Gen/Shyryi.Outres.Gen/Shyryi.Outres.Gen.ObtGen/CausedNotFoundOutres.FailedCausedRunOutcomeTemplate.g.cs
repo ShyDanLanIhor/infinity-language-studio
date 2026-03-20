@@ -11,5 +11,5 @@ public partial class CausedNotFoundOutres<TCause> : NotFoundOutres, IRunOutcome,
     {
     }
 
-    public TCause Cause { get; set; } = default !;
+    public TCause Cause { get; set; } = default!;
 }
