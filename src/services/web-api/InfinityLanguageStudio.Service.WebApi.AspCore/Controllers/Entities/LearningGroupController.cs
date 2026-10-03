@@ -1,20 +1,17 @@
-using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.App.IServices;
-using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
+using Shyryi.Extras.Mediator.Interfaces;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
-using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.NamedIdEntity;
+using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities;
 using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Entities;
 
 [ServiceProxyController]
 public class LearningGroupController :
-    NamedIdEntityControllerBase<IIlsDbDataContext, LearningGroup, Guid>.CrudWithRepo<LearningGroupDto>,
-    ILearningGroupService
+    NamedIdEntityControllerBase<LearningGroupDto, Guid>
 {
-    public LearningGroupController(IOutresActionResultProvider outres, IIlsDbDataContext dbDataContext)
-        : base(outres, dbDataContext)
+    public LearningGroupController(IOutresActionResultProvider outres, ISender sender) :
+        base(outres, sender)
     {
     }
 }

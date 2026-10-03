@@ -1,18 +1,17 @@
-using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
+using Shyryi.Extras.Mediator.Interfaces;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
-using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.ProvidedNameEnumedIdEntity;
+using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities;
 using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Entities;
 
 [ServiceProxyController]
 public class WeekDayController :
-    ProvidedNameEnumedIdEntityControllerBase<IIlsDbDataContext, WeekDay, int, DayOfWeek>.CrudWithRepo<WeekDayDto>
+    ProvidedNameEnumedIdEntityControllerBase<WeekDayDto, int, DayOfWeek>
 {
-    public WeekDayController(IOutresActionResultProvider outres, IIlsDbDataContext dbDataContext)
-        : base(outres, dbDataContext)
+    public WeekDayController(IOutresActionResultProvider outres, ISender sender) :
+        base(outres, sender)
     {
     }
 }

@@ -1,13 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
-using Shyryi.App.Base.Attributes;
-using Shyryi.App.Base.IServices;
-using Shyryi.App.Base.Utils;
 using Shyryi.Essentials.Utils;
 using Shyryi.Essentials.Utils.Primitive;
-using Shyryi.Essentials.Utils.Reflection;
 using Shyryi.Extras.TextFormatting.Impl;
 using Shyryi.Extras.TextFormatting.Utils;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
@@ -64,81 +59,40 @@ public class ServiceProxyControllerConvention :
             controllerSelector.EndpointMetadata.Add(authorizeAtController);
         }
 
-        var webApiServiceInterfaceTypes = controller.ControllerType.GetInterfaces()
-                                                    .Where(interfaceType => interfaceType.IsAssignableTo(typeof(IWebApiService)))
-                                                    .ToArray();
+        var serviceProxyEndpointSettingsAttrs = controller.ControllerType.GetCustomAttributes<ServiceProxyEndpointSettingsAttribute>();
 
-        var serviceProxyEndpointSerringsAttrs = controller.ControllerType.GetCustomAttributes<ServiceProxyEndpointSettingsAttribute>();
-
-        foreach (var webApiServiceInterfaceType in webApiServiceInterfaceTypes)
+        foreach (var action in controller.Actions)
         {
-            var webApiServiceInterfaceMap = controller.ControllerType.GetInterfaceMap(webApiServiceInterfaceType);
+            var methodName = action.ActionMethod.Name;
 
-            for (var index = 0; index < webApiServiceInterfaceMap.InterfaceMethods.Length; index++)
-            {
-                var interfaceMethod = webApiServiceInterfaceMap.InterfaceMethods[index];
-                if (interfaceMethod.IsGetter() || interfaceMethod.IsSetter()) continue;
-
-                var implementationMethod = webApiServiceInterfaceMap.TargetMethods[index];
-
-                var serviceProxyHttpMethodAttr = interfaceMethod.GetCustomAttribute<ServiceProxyHttpMethodAttribute>();
-                if (serviceProxyHttpMethodAttr is null) continue;
-
-                var httpMethod = serviceProxyHttpMethodAttr.Verb.ToMethod();
-
-                var actionName = implementationMethod.Name;
-                if (actionName.Contains('.'))
-                {
-                    actionName = actionName.Split('.').Last();
-                }
-
-                var action = controller.Actions.FirstOrDefault(action => action.ActionName == actionName);
-                if (action is null) continue;
-
-                action.Selectors.Clear();
-
-                actionName = actionName.StartFormatting().TryGetFormattedText(TextFormat.Existing.UpperCamelCase, out var actionFormattedText)
+            var actionName = action.ActionName.StartFormatting().TryGetFormattedText(TextFormat.Existing.UpperCamelCase, out var actionFormattedText)
                           && actionFormattedText.TryFormatText(_options.ActionNameFormat, out var actionNameFormatted)
                            ? actionNameFormatted.Text : null;
-                if (actionName is null) throw new InvalidOperationException($"Failed to format action name '{implementationMethod.Name}' using format '{_options.ActionNameFormat}'.");
+            if (actionName is null) throw new InvalidOperationException($"Failed to format action name '{action.ActionName}' using format '{_options.ActionNameFormat}'.");
 
-                action.ActionName = actionName;
+            action.ActionName = actionName;
 
-                var httpMethodNames = httpMethod.ToString().ToUpperInvariant().ValueAsEnumerable();
-                var httpMethodActionConstraint = new HttpMethodActionConstraint(httpMethodNames);
+            var serviceProxyEndpointSettingsAttr = serviceProxyEndpointSettingsAttrs.SingleOrDefault(attr => attr.ControllerMethods.Contains(methodName));
 
-                var methodSelector = new SelectorModel
+            // HTTP method and action-level [AllowAnonymous]/[Authorize] stay as declared on the action; only the route is unified.
+            foreach (var selector in action.Selectors)
+            {
+                selector.AttributeRouteModel = null;
+
+                if (serviceProxyEndpointSettingsAttr is null) continue;
+
+                if (serviceProxyEndpointSettingsAttr.AllowAnonymous)
                 {
-                    ActionConstraints = { httpMethodActionConstraint },
-                };
-
-                var httpMethodMetadata = new HttpMethodMetadata(httpMethodNames);
-                methodSelector.EndpointMetadata.Add(httpMethodMetadata);
-
-                var serviceProxyEndpointSerringsAttr = serviceProxyEndpointSerringsAttrs.SingleOrDefault(attr => attr.ControllerMethods.Contains(implementationMethod.Name));
-
-                // Authorization handling (per action)
-                var allowAnonymous = serviceProxyEndpointSerringsAttr?.AllowAnonymous
-                                  ?? serviceProxyHttpMethodAttr.AllowAnonymous;
-                var roles = serviceProxyEndpointSerringsAttr?.Roles
-                         ?? serviceProxyHttpMethodAttr.Roles;
-
-                // Treat AllowAnonymous as authoritative; also treat Roles = [] as anonymous for backward compatibility
-                if (allowAnonymous || (serviceProxyHttpMethodAttr.Roles is { Length: 0 }))
-                {
-                    methodSelector.EndpointMetadata.Add(new AllowAnonymousAttribute());
+                    selector.EndpointMetadata.Add(new AllowAnonymousAttribute());
                 }
-                else if (roles is { Length: > 0 })
+                else if (serviceProxyEndpointSettingsAttr.Roles.NotNullNorEmpty())
                 {
                     var authorizeAttr = new AuthorizeAttribute
                     {
-                        Roles = string.Join(',', roles),
+                        Roles = string.Join(',', serviceProxyEndpointSettingsAttr.Roles),
                     };
-                    methodSelector.EndpointMetadata.Add(authorizeAttr);
+                    selector.EndpointMetadata.Add(authorizeAttr);
                 }
-                // else: no method-level metadata => inherit controller-level (if any).
-
-                action.Selectors.Add(methodSelector);
             }
         }
     }

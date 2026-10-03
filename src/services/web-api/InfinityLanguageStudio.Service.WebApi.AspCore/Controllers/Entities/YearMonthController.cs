@@ -1,19 +1,18 @@
-using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
 using Shyryi.Essentials.Enums;
+using Shyryi.Extras.Mediator.Interfaces;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
-using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.ProvidedNameEnumedIdEntity;
+using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities;
 using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Entities;
 
 [ServiceProxyController]
 public class YearMonthController :
-    ProvidedNameEnumedIdEntityControllerBase<IIlsDbDataContext, YearMonth, int, MonthOfYear>.CrudWithRepo<YearMonthDto>
+    ProvidedNameEnumedIdEntityControllerBase<YearMonthDto, int, MonthOfYear>
 {
-    public YearMonthController(IOutresActionResultProvider outres, IIlsDbDataContext dbDataContext)
-        : base(outres, dbDataContext)
+    public YearMonthController(IOutresActionResultProvider outres, ISender sender) :
+        base(outres, sender)
     {
     }
 }

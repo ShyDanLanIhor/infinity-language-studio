@@ -1,6 +1,7 @@
 using InfinityLanguageStudio.Host.Shared;
 using InfinityLanguageStudio.Main.App.IData;
 using InfinityLanguageStudio.Main.Infra.Data;
+using InfinityLanguageStudio.Main.Infra.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services;
@@ -14,6 +15,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Shyryi.Extras.Mediator.Utils;
+using Shyryi.Infra.Base.Utils;
 using Shyryi.WebApi.Base.AspNetCore.Utils;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -77,6 +80,8 @@ public sealed class AccountServer :
         builder.Services.AddOutresActionResultProvider();
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<IIlsDbDataContext, IlsDbDataContext>();
+        builder.Services.AddMediator(typeof(AccountController).Assembly);
+        builder.Services.AddEntities<IIlsDbDataContext>(entities => entities.Add<AppRole, AppRoleDto, Guid>().WithIdInfo());
         builder.Services.AddControllers(options => options.AddServiceProxyControllers())
                         .AddApplicationPart(typeof(AccountController).Assembly);
 

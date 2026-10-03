@@ -1,79 +1,30 @@
-﻿using InfinityLanguageStudio.Main.App.IData;
 using InfinityLanguageStudio.Main.Infra.Dtos;
-using InfinityLanguageStudio.Main.Infra.Entities;
-using InfinityLanguageStudio.Main.Infra.IServices;
-using Microsoft.AspNetCore.Identity;
+using InfinityLanguageStudio.Main.Infra.Queries;
 using Microsoft.AspNetCore.Mvc;
-using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
-using Shyryi.Essentials.Utils;
-using Shyryi.Essentials.Utils.Primitive;
-using Shyryi.Outres.Entities.OutresBases;
+using Shyryi.Extras.Mediator.Interfaces;
 using Shyryi.Shared.Base.Entities.Requests;
 using Shyryi.WebApi.Base.AspNetCore.Attributes;
-using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities.PersonNamingIdEntity;
+using Shyryi.WebApi.Base.AspNetCore.Controllers.Entities;
 using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Entities;
 
 [ServiceProxyController]
 public class AppPersonController :
-    PersonNamingIdEntityControllerBase<IIlsDbDataContext, AppPerson, Guid>.CrudWithRepo<AppPersonDto>,
-    IAppPersonService
+    PersonNamingIdEntityControllerBase<AppPersonDto, Guid>
 {
-    protected readonly RoleManager<AppRole> RoleManager;
-    protected readonly UserManager<AppUser> UserManager;
-
-    public AppPersonController(IOutresActionResultProvider outres, IIlsDbDataContext dbDataContext, RoleManager<AppRole> roleManager, UserManager<AppUser> userManager) :
-        base(outres, dbDataContext)
+    public AppPersonController(IOutresActionResultProvider outres, ISender sender) :
+        base(outres, sender)
     {
-        RoleManager = roleManager;
-        UserManager = userManager;
     }
 
-    public IAppPersonService AppPersonService => this;
-
+    // Declared as IEnumerable for API compatibility, while the query returns a List.
     [HttpPost]
     public async Task<ActionResult<IRunResult<IEnumerable<AppPersonDto>>>> GetByRole([FromBody] DataRequest<string> request)
-        => Outres.FromOutres(await AppPersonService.GetByRole(request));
-
-    async Task<IRunResult<List<AppPersonDto>>> IAppPersonService.GetByRole(DataRequest<string> request)
-    {
-        var roleName = request.Data;
-
-        if (roleName.IsNullOrWhiteSpace()) return InvalidOutres.WithMessage<List<AppPersonDto>>("Role name is required");
-
-        var exists = await RoleManager.RoleExistsAsync(roleName);
-        if (!exists) return NotFoundOutres.WithMessage<List<AppPersonDto>>($"Role '{roleName}' does not exist");
-
-        var usersInRole = await UserManager.GetUsersInRoleAsync(roleName);
-
-        var people = usersInRole.Select(user => user.Person!)
-                                .ToNotNull().ToArray();
-
-        var dtos = new List<AppPersonDto>(people.Length);
-        foreach (var person in people)
-        {
-            var dto = await this.ToDtoAsync(person);
-            dtos.Add(dto);
-        }
-
-        return SuccessOutres.WithValue(dtos);
-    }
+        => Outres.FromOutres(await Sender.Send(new AppPersonQuery.GetByRole(request.Data), HttpContext.RequestAborted));
 
     [HttpPost]
-    public async Task<ActionResult<IRunResult<AppPersonDto>>> GetByUserId([FromBody] IdRequest<Guid> request)
-        => Outres.FromOutres(await AppPersonService.GetByUserId(request));
-
-    async Task<IRunResult<AppPersonDto>> IAppPersonService.GetByUserId(IdRequest<Guid> request)
-    {
-        var id = request.Id;
-
-        var entity = await DbDataContext.DbEntity<AppPerson>().FirstOrDefaultAsync(e => e.UserId == id);
-        if (entity is null) return NotFoundOutres.WithMessage<AppPersonDto>("Could not find");
-
-        var dto = await this.ToDtoAsync(entity);
-
-        return SuccessOutres.WithValue(dto);
-    }
+    public Task<ActionResult<IRunResult<AppPersonDto>>> GetByUserId([FromBody] IdRequest<Guid> request)
+        => SendAsync(new AppPersonQuery.GetByUserId(request.Id));
 }
