@@ -91,8 +91,10 @@ builder.Services.AddOutresActionResultProvider();
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-// Handlers behind the contract endpoints.
+// Handlers behind the contract endpoints, and the caller they check record-level rules against.
 builder.Services.AddIlsHandlers();
+
+builder.Services.AddHttpContextCurrentUser();
 
 // The MVC controllers (account, key provider) and the contract endpoints read and write the same JSON.
 static void ConfigureJson(JsonSerializerOptions options)

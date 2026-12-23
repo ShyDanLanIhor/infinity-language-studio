@@ -81,7 +81,7 @@ public class WebApiEndpointPipelineTests
     {
         await using var app = await StartAsync();
 
-        var response = await app.GetTestClient().PostAsJsonAsync("lesson/retrieve-by-id", new { id = Guid.NewGuid() });
+        var response = await app.GetTestClient().PostAsJsonAsync("lesson/get-by-user-id", new { id = Guid.NewGuid() });
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -92,6 +92,7 @@ public class WebApiEndpointPipelineTests
         builder.WebHost.UseTestServer();
 
         builder.Services.AddIlsHandlers();
+        builder.Services.AddHttpContextCurrentUser();
         builder.Services.AddOutresActionResultProvider();
         builder.Services.AddAuthentication(NoUserAuthenticationHandler.SchemeName)
                         .AddScheme<AuthenticationSchemeOptions, NoUserAuthenticationHandler>(NoUserAuthenticationHandler.SchemeName, null);

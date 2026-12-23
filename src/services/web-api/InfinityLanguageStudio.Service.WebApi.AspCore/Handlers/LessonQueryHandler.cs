@@ -22,18 +22,28 @@ public static class LessonQueryHandler
         protected readonly UserManager<AppUser> UserManager;
         protected readonly IInjectionService<Lesson, LessonDto> InjectionService;
         protected readonly ISender Sender;
+        protected readonly ICurrentUser CurrentUser;
 
-        public GetByUserId(IIlsDbDataContext dbDataContext, UserManager<AppUser> userManager, IInjectionService<Lesson, LessonDto> injectionService, ISender sender)
+        public GetByUserId(IIlsDbDataContext dbDataContext, UserManager<AppUser> userManager, IInjectionService<Lesson, LessonDto> injectionService, ISender sender, ICurrentUser currentUser)
         {
             DbDataContext = dbDataContext;
             UserManager = userManager;
             InjectionService = injectionService;
             Sender = sender;
+            CurrentUser = currentUser;
         }
+
+        // Students see only their own lessons. Teachers and administrators can read every lesson through the entity endpoints anyway.
+        public static bool CanReadLessonsOf(ICurrentUser currentUser, Guid userId)
+            => currentUser.IsInRole(AppRole.Teacher)
+            || currentUser.IsInRole(AppRole.Administrator)
+            || (Guid.TryParse(currentUser.Id, out var currentUserId) && currentUserId == userId);
 
         public async Task<IRunResult<LessonDto[]>> Handle(LessonQuery.GetByUserId query, CancellationToken cancellationToken)
         {
             var id = query.UserId;
+
+            if (!CanReadLessonsOf(CurrentUser, id)) return UnauthorizedOutres.WithMessage<LessonDto[]>("Only teachers and administrators can read the lessons of other users.");
 
             var appUser = await UserManager.FindByIdAsync(id.ToString());
             if (appUser is null) return NotFoundOutres.WithMessage<LessonDto[]>("Could not find user by id.");

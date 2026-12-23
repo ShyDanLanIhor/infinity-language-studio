@@ -6,6 +6,7 @@ using Shyryi.WebApi.Base.AspNetCore.Utils;
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Endpoints;
 
 // Endpoint-level access of the ILS Web API: one explicit rule per endpoint, the service's or the method's own.
+// Which records a caller may see is decided by the handlers, not here.
 public static class IlsWebApiEndpoints
 {
     public static IEndpointRouteBuilder MapIlsWebApi(this IEndpointRouteBuilder endpoints)
@@ -15,7 +16,8 @@ public static class IlsWebApiEndpoints
         endpoints.MapWebApiService<ILessonService>(service =>
         {
             service.Access = teachers;
-            service.Method(lessons => lessons.GetByUserId, WebApiAccess.Anonymous);
+            // Students read their own lessons here; the handler rejects other users' ids for them.
+            service.Method(lessons => lessons.GetByUserId, WebApiAccess.Authenticated);
         });
 
         endpoints.MapWebApiService<ILessonTemplateService>(service => service.Access = teachers);

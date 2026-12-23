@@ -28,6 +28,7 @@ public class IlsWebApiSurfaceTests
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Services.AddIlsHandlers();
+        builder.Services.AddHttpContextCurrentUser();
         builder.Services.AddOutresActionResultProvider();
         builder.Services.AddAuthorization();
 
@@ -69,7 +70,7 @@ public class IlsWebApiSurfaceTests
     }
 
     [Fact]
-    public void Access_KeepsTheControllerRules()
+    public void Access_KeepsTheControllerRules_ExceptLessonsByUser()
     {
         var mismatches = Endpoints.Value.Select(endpoint => (Route: GetRoute(endpoint), Access: DescribeAccess(endpoint)))
                                         .Where(endpoint => endpoint.Access != ExpectedAccess(endpoint.Route))
@@ -82,7 +83,8 @@ public class IlsWebApiSurfaceTests
     private static string ExpectedAccess(string route)
         => route switch
         {
-            "lesson/get-by-user-id" => "anonymous",
+            // Was anonymous; now callers have to sign in, and students get only their own lessons (checked by the handler).
+            "lesson/get-by-user-id" => "authenticated",
             _ when route.StartsWith("lesson/", StringComparison.Ordinal) => "roles:Teacher,Administrator",
             _ when route.StartsWith("lesson-template/", StringComparison.Ordinal) => "roles:Teacher,Administrator",
             "publication/get-all-published" => "anonymous",
