@@ -26,8 +26,8 @@ using System.Text.Json.Serialization;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests.Fakes;
 
-// The real addresses with their access rules, Identity, tokens and database context; only the database lies in memory.
-public sealed class AccountServer :
+// The server as Program.cs puts it together: addresses, handlers, Identity, tokens and EF with its proxies. Only the database lies in memory.
+public sealed class IlsServer :
     IAsyncLifetime
 {
     private const string Issuer = "https://server.test";
@@ -45,7 +45,7 @@ public sealed class AccountServer :
     public IEnumerable<RouteEndpoint> Addresses => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>();
 
     // The server reads these from the environment, which all tests of the process share, so they are set once.
-    static AccountServer()
+    static IlsServer()
     {
         Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.WebApiAdmin.UserName.EnvVarName, AdministratorName);
         Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.WebApiAdmin.Password.EnvVarName, AdministratorPassword);
@@ -59,7 +59,7 @@ public sealed class AccountServer :
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
 
-        builder.Services.AddDbContext<IlsDbContext>(options => options.UseInMemoryDatabase(nameof(AccountServer)).UseLazyLoadingProxies());
+        builder.Services.AddDbContext<IlsDbContext>(options => options.UseInMemoryDatabase(nameof(IlsServer)).UseLazyLoadingProxies());
 
         builder.Services.AddIdentity<AppUser, AppRole>(options => options.User.RequireUniqueEmail = true)
                         .AddEntityFrameworkStores<IlsDbContext>()
@@ -81,6 +81,8 @@ public sealed class AccountServer :
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<IIlsDbDataContext, IlsDbDataContext>();
         builder.Services.AddIlsHandlers();
+        builder.Services.AddHttpContextCurrentUser();
+        builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
         builder.Services.AddControllers()
                         .AddApplicationPart(typeof(AccountController).Assembly)
                         .AddJsonOptions(options => options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
@@ -124,6 +126,22 @@ public sealed class AccountServer :
         using var client = CreateClient(token);
 
         return await client.GetAsync(address);
+    }
+
+    public async Task<HttpResponseMessage> RetrieveByIdAsync(string service, Guid id, string? token = null)
+    {
+        using var client = CreateClient(token);
+
+        return await client.PostAsJsonAsync($"{service}/retrieve-by-id", new { id });
+    }
+
+    public async Task AddToDatabaseAsync(params object[] entities)
+    {
+        using var scope = _app.Services.CreateScope();
+        var database = scope.ServiceProvider.GetRequiredService<IlsDbContext>();
+
+        database.AddRange(entities);
+        await database.SaveChangesAsync();
     }
 
     public async Task<string> SignInAsync(string userName, string password)

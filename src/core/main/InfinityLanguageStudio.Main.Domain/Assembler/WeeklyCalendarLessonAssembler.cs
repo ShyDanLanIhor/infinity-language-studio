@@ -6,7 +6,7 @@ using Shyryi.Shared.Base.Utils;
 
 namespace InfinityLanguageStudio.Main.Domain.Assembler;
 
-[AssemblerOf<CalendarLesson>]
+[AssemblerOf<WeeklyCalendarLesson>]
 public static class WeeklyCalendarLessonAssembler
 {
     [DtoInjectionMethod]

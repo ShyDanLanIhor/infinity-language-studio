@@ -8,15 +8,15 @@ namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests;
 
 // Who gets which role: the server decides, never the request of whoever signs up.
 public sealed class AccountRoleTests :
-    IClassFixture<AccountServer>
+    IClassFixture<IlsServer>
 {
-    private readonly AccountServer _server;
+    private readonly IlsServer _server;
 
-    private readonly string _userName = AccountServer.NewUserName();
+    private readonly string _userName = IlsServer.NewUserName();
 
-    private readonly string _password = AccountServer.NewPassword();
+    private readonly string _password = IlsServer.NewPassword();
 
-    public AccountRoleTests(AccountServer server)
+    public AccountRoleTests(IlsServer server)
     {
         _server = server;
     }
@@ -45,7 +45,7 @@ public sealed class AccountRoleTests :
     [Fact]
     public async Task CreateUserByRole_ByStudent_IsForbidden()
     {
-        var student = AccountServer.NewUserName();
+        var student = IlsServer.NewUserName();
         await _server.PostAsync("account/sign-up", new { username = student, email = $"{student}@example.test", password = _password });
         var token = await _server.SignInAsync(student, _password);
 
@@ -58,7 +58,7 @@ public sealed class AccountRoleTests :
     [Fact]
     public async Task CreateUserByRole_ByAdministrator_GivesThatRole()
     {
-        var token = await _server.SignInAsync(AccountServer.AdministratorName, AccountServer.AdministratorPassword);
+        var token = await _server.SignInAsync(IlsServer.AdministratorName, IlsServer.AdministratorPassword);
 
         var response = await _server.PostAsync("account/create-user-by-role", NewUser(AppRole.Teacher), token);
 
@@ -69,7 +69,7 @@ public sealed class AccountRoleTests :
     [Fact]
     public async Task CreateUserByRole_UnknownRole_CreatesNobody()
     {
-        var token = await _server.SignInAsync(AccountServer.AdministratorName, AccountServer.AdministratorPassword);
+        var token = await _server.SignInAsync(IlsServer.AdministratorName, IlsServer.AdministratorPassword);
 
         var response = await _server.PostAsync("account/create-user-by-role", NewUser("Director"), token);
 
@@ -87,7 +87,7 @@ public sealed class AccountRoleTests :
         var second = await RenameRoleAsync(AppRole.Student, AppRole.Administrator);
 
         var token = await _server.SignInAsync(_userName, _password);
-        var other = AccountServer.NewUserName();
+        var other = IlsServer.NewUserName();
         var create = await _server.PostAsync("account/create-user-by-role", new { username = other, email = $"{other}@example.test", password = _password, role = AppRole.Teacher }, token);
 
         new[] { first.StatusCode, second.StatusCode, create.StatusCode }.Should().Equal(HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -118,7 +118,7 @@ public sealed class AccountRoleTests :
     [Fact]
     public async Task UpdateRole_ByAdministrator_IsAllowed()
     {
-        var token = await _server.SignInAsync(AccountServer.AdministratorName, AccountServer.AdministratorPassword);
+        var token = await _server.SignInAsync(IlsServer.AdministratorName, IlsServer.AdministratorPassword);
 
         var response = await RenameRoleAsync(AppRole.Guest, AppRole.Guest, token);
 

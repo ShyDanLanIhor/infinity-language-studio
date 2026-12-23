@@ -7,11 +7,11 @@ using System.Text.Json;
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests;
 
 public sealed class CurrentAppUserTests :
-    IClassFixture<AccountServer>
+    IClassFixture<IlsServer>
 {
-    private readonly AccountServer _server;
+    private readonly IlsServer _server;
 
-    public CurrentAppUserTests(AccountServer server)
+    public CurrentAppUserTests(IlsServer server)
     {
         _server = server;
     }
@@ -19,7 +19,7 @@ public sealed class CurrentAppUserTests :
     [Fact]
     public async Task GetCurrentAppUser_SignedIn_AnswersWithRolesAndWithoutThePasswordHash()
     {
-        var token = await _server.SignInAsync(AccountServer.AdministratorName, AccountServer.AdministratorPassword);
+        var token = await _server.SignInAsync(IlsServer.AdministratorName, IlsServer.AdministratorPassword);
 
         var response = await _server.GetAsync("account/get-current-app-user", token);
 
@@ -28,7 +28,7 @@ public sealed class CurrentAppUserTests :
         var user = json.RootElement.GetProperty("value");
 
         user.TryGetProperty("passwordHash", out _).Should().BeFalse("the Identity entity never reaches a client");
-        user.GetProperty("userName").GetString().Should().Be(AccountServer.AdministratorName);
+        user.GetProperty("userName").GetString().Should().Be(IlsServer.AdministratorName);
         user.GetProperty("roles").EnumerateArray().Select(role => role.GetString()).Should().Equal(AppRole.Administrator);
     }
 }
