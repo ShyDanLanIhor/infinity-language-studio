@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="FluentAssertions" Version="7.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\clients\core\InfinityLanguageStudio.Client.Core\InfinityLanguageStudio.Client.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\src\libs\shyryi\bases\ui\Shyryi.UI.MVVM.Base\Shyryi.UI.MVVM.Base.csproj" />
+    <ProjectReference Include="..\..\..\..\src\libs\shyryi\bases\ui\Shyryi.UI.MVVM.Gen\Shyryi.UI.MVVM.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Web API surface (verb, route, body): the snapshot taken before the CQRS refactoring without Delete(dto), with delete-by-id as PUT and the new patch endpoints, which Angular does not use yet. -->
+    <None Include="..\..\..\fixtures\web-api\api-endpoints.txt" Link="Fixtures\api-endpoints.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -15,8 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\core\main\InfinityLanguageStudio.Main.App\InfinityLanguageStudio.Main.App.csproj" />
-    <ProjectReference Include="..\..\..\core\main\InfinityLanguageStudio.Main.Shared\InfinityLanguageStudio.Main.Shared.csproj" />
+    <ProjectReference Include="..\..\core\InfinityLanguageStudio.Client.Core\InfinityLanguageStudio.Client.Core.csproj" />
     <ProjectReference Include="..\..\..\hosts\default\InfinityLanguageStudio.Host.ServiceDefaults\InfinityLanguageStudio.Host.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\..\hosts\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" />
   </ItemGroup>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\core\main\InfinityLanguageStudio.Main.Shared\InfinityLanguageStudio.Main.Shared.csproj" />
+    <ProjectReference Include="..\..\..\libs\shyryi\bases\web-api\Shyryi.WebApi.Client\Shyryi.WebApi.Client.csproj" />
+    <ProjectReference Include="..\..\..\libs\shyryi\bases\web-api\Shyryi.WebApi.Client.Gen\Shyryi.WebApi.Client.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

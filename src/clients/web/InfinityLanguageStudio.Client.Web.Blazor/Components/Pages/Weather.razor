@@ -1,7 +1,6 @@
 ﻿@page "/weather"
 
-@using InfinityLanguageStudio.Main.App.IServices
-@using Shyryi.Shared.Base.Entities.Requests
+@using InfinityLanguageStudio.Main.Shared.IServices
 
 @attribute [StreamRendering(true)]
 @attribute [OutputCache(Duration = 5)]
@@ -49,6 +48,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var peopleResult = await PersonService.RetrieveAll();
+        var peopleResult = await PersonService.RetrieveAll(new());
     }
 }

@@ -1,9 +1,8 @@
+using InfinityLanguageStudio.Client.Core.Utils;
 using InfinityLanguageStudio.Client.Web.Blazor;
 using InfinityLanguageStudio.Client.Web.Blazor.Components;
 using InfinityLanguageStudio.Host.ServiceDefaults;
 using InfinityLanguageStudio.Host.Shared;
-using InfinityLanguageStudio.Main.App.IServices;
-using Shyryi.App.Base.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,15 +23,7 @@ builder.Services.AddHttpClient<WeatherApiClient>(client =>
            client.BaseAddress = webApiUri;
        });
 
-builder.Services.AddServiceProxy(options =>
-       {
-           options.AddHttpClient(client =>
-           {
-               client.BaseAddress = webApiUri;
-           });
-
-           options.AddService<IPersonService>();
-       });
+builder.Services.AddIlsWebApi(webApiUri);
 
 var app = builder.Build();
 
