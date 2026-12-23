@@ -1,12 +1,13 @@
 ﻿using InfinityLanguageStudio.Host.Shared;
-using InfinityLanguageStudio.Main.Infra.Assembler;
 using InfinityLanguageStudio.Main.Infra.Entities;
+using InfinityLanguageStudio.Main.Shared.Dtos;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Bases;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Models;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services.IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Essentials.OutcomeResult.Utils;
 using Shyryi.Shared.Base.Entities.Requests;
@@ -22,14 +23,17 @@ public partial class AccountController :
     AccountControllerBase
 {
     protected readonly IEmailService EmailService;
+    protected readonly IInjectionService<AppUser, AppUserDto> AppUserInjectionService;
 
     public AccountController(IOutresActionResultProvider outres, UserManager<AppUser> userManager,
                                                                  SignInManager<AppUser> signInManager,
                                                                  RoleManager<AppRole> roleManager,
-                                                                 IEmailService emailService) :
+                                                                 IEmailService emailService,
+                                                                 IInjectionService<AppUser, AppUserDto> appUserInjectionService) :
         base(outres, userManager, signInManager, roleManager)
     {
         EmailService = emailService;
+        AppUserInjectionService = appUserInjectionService;
     }
 
     private static string AngularClientUrl
@@ -268,7 +272,7 @@ public partial class AccountController :
     }
 
     [HttpGet("get-current-app-user")]
-    public async Task<ActionResult<IRunResult<AppUser>>> GetCurrentAppUser()
+    public async Task<ActionResult<IRunResult<AppUserDto>>> GetCurrentAppUser()
     {
         if (User.Identity is null)
         {
@@ -287,12 +291,13 @@ public partial class AccountController :
 
         var userResult = await GetUserByNameInternalAsync(User.Identity.Name);
 
-        if (userResult.IsSuccessed())
+        if (userResult.IsFailed())
         {
             return Outres.FromOutres(userResult);
         }
 
-        var user = userResult.Value.ToDto();
+        // Same mapping as the app-user endpoints (roles included); the Identity entity itself must never reach the client.
+        var user = await AppUserInjectionService.ToDtoAsync(userResult.Value);
 
         return Outres.Ok(user);
     }

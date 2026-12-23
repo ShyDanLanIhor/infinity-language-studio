@@ -22,6 +22,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests.Fakes;
 
@@ -80,7 +81,9 @@ public sealed class AccountServer :
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<IIlsDbDataContext, IlsDbDataContext>();
         builder.Services.AddIlsHandlers();
-        builder.Services.AddControllers().AddApplicationPart(typeof(AccountController).Assembly);
+        builder.Services.AddControllers()
+                        .AddApplicationPart(typeof(AccountController).Assembly)
+                        .AddJsonOptions(options => options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
         _app = builder.Build();
         _app.UseAuthentication();
@@ -114,6 +117,13 @@ public sealed class AccountServer :
         using var client = CreateClient(token);
 
         return await client.PutAsJsonAsync(address, new { data });
+    }
+
+    public async Task<HttpResponseMessage> GetAsync(string address, string? token = null)
+    {
+        using var client = CreateClient(token);
+
+        return await client.GetAsync(address);
     }
 
     public async Task<string> SignInAsync(string userName, string password)
