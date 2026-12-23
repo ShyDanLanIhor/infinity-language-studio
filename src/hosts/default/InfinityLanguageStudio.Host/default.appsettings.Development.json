@@ -9,7 +9,7 @@
   "WebApiService": {
     "Administrator": {
       "UserName": "Admin",
-      "Password": "Administr@t0r",
+      "Password": "",
       "Email": "example@gmail.com"
     },
     "SmtpClient": {
@@ -22,7 +22,7 @@
       "State": "Prod"
     },
     "Jwt": {
-      "Key": "shyryi-bohdan-jwt-very-secret-key"
+      "Key": ""
     },
     "Google": {
       "Maps": {

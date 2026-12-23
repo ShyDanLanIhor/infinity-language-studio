@@ -73,7 +73,7 @@ public static class HostConfig
                 public static class Password
                 {
                     public const string EnvVarName = "WebApiAdminPassword";
-                    public const string DefaultValue = "Administr@t0r";
+                    public const string SettingName = "WebApiService:Administrator:Password";
                 }
 
                 public static class Email
@@ -152,7 +152,7 @@ public static class HostConfig
                 public static class Key
                 {
                     public const string EnvVarName = "JwtKey";
-                    public const string DefaultValue = "your-key-your-key-your-key-your-key-your-key-your-key";
+                    public const string SettingName = "WebApiService:Jwt:Key";
                 }
 
                 public static class Issuer
@@ -202,27 +202,22 @@ public static class HostConfig
                     public static class AppKeys
                     {
                         public const string EnvVarName = "APP_KEYS";
-                        public const string DefaultValue = "LTZMiMYXzR5jFEZW9ih4iQ==,Zmf3qQpZZW0bzGIxe3qMAA==,xicM1fcmBqOgEpNJH9Qp/A==,A7EXHkjIoXvk46xkNkLaUQ==";
                     }
                     public static class ApiTokenSalt
                     {
                         public const string EnvVarName = "API_TOKEN_SALT";
-                        public const string DefaultValue = "wbLfdnrRjxbNjLib+DxX0g==";
                     }
                     public static class AdminJwtSecret
                     {
                         public const string EnvVarName = "ADMIN_JWT_SECRET";
-                        public const string DefaultValue = "LemTtkl/uMf2coFelKjSDQ==";
                     }
                     public static class TransferTokenSalt
                     {
                         public const string EnvVarName = "TRANSFER_TOKEN_SALT";
-                        public const string DefaultValue = "OMDLhiHSQPqiC+nNi6aAFA==";
                     }
                     public static class EncryptionKey
                     {
                         public const string EnvVarName = "ENCRYPTION_KEY";
-                        public const string DefaultValue = "IUwpil2xO0DBulGxM4M55g==";
                     }
 
                     public static class AllowedHost
@@ -287,7 +282,6 @@ public static class HostConfig
                     public static class JwtSecret
                     {
                         public const string EnvVarName = "JWT_SECRET";
-                        public const string DefaultValue = "OgF7ww+zVeW7Y6i44KwIdg==";
                     }
                 }
             }

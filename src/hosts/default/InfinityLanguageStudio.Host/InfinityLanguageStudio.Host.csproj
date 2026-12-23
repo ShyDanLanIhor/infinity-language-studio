@@ -20,7 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\clients\web\InfinityLanguageStudio.Client.Web.Blazor\InfinityLanguageStudio.Client.Web.Blazor.csproj" />
     <ProjectReference Include="..\..\..\services\web-api\InfinityLanguageStudio.Service.WebApi.AspCore\InfinityLanguageStudio.Service.WebApi.AspCore.csproj" />
-    <ProjectReference Include="..\..\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\..\InfinityLanguageStudio.Host.Shared\InfinityLanguageStudio.Host.Shared.csproj" IsAspireProjectResource="false" />
   </ItemGroup>
 
 </Project>

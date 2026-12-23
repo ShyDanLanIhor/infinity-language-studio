@@ -4,6 +4,23 @@ using IlsBlazorWebApi = Projects.InfinityLanguageStudio_Client_Web_Blazor;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+// Publishing writes only the names of the secrets, so their values are needed for a run alone.
+if (builder.ExecutionContext.IsRunMode)
+{
+    RequiredSettings.EnsureSet("the user secrets of this host or its appsettings.json",
+                               name => builder.Configuration[name],
+                               HostConfig.Environment.Variable.WebApiAdmin.Password.SettingName,
+                               HostConfig.Environment.Variable.Jwt.Key.SettingName);
+}
+
+var administratorPassword = builder.AddParameterFromConfiguration("administrator-password",
+                                                                  HostConfig.Environment.Variable.WebApiAdmin.Password.SettingName,
+                                                                  secret: true);
+
+var jwtKey = builder.AddParameterFromConfiguration("jwt-key",
+                                                   HostConfig.Environment.Variable.Jwt.Key.SettingName,
+                                                   secret: true);
+
 var cache = builder.AddRedis(HostConfig.Resource.Cache.Redis.ResourceName);
 
 var postgres = builder.AddPostgres(HostConfig.Resource.Database.Postgres.ResourceName)
@@ -19,8 +36,7 @@ var ilsWebApiService = builder.AddProject<IlsWebApiProj>(HostConfig.Resource.Api
                                                builder.Configuration["WebApiService:Administrator:UserName"]
                                             ?? HostConfig.Environment.Variable.WebApiAdmin.UserName.DefaultValue)
                               .WithEnvironment(HostConfig.Environment.Variable.WebApiAdmin.Password.EnvVarName,
-                                               builder.Configuration["WebApiService:Administrator:Password"]
-                                            ?? HostConfig.Environment.Variable.WebApiAdmin.Password.DefaultValue)
+                                               administratorPassword)
                               .WithEnvironment(HostConfig.Environment.Variable.WebApiAdmin.Email.EnvVarName,
                                                builder.Configuration["WebApiService:Administrator:Email"])
                               .WithEnvironment(HostConfig.Environment.Variable.DefaultSmtpClient.Host.EnvVarName,
@@ -48,8 +64,7 @@ var webapiserviceEndpoint = ilsWebApiService.GetEndpoint("http");
 var blazorWebClientEndpoint = blazorWebClient.GetEndpoint("http");
 
 ilsWebApiService.WithEnvironment(HostConfig.Environment.Variable.Jwt.Key.EnvVarName,
-                                 builder.Configuration["WebApiService:Jwt:Key"]
-                              ?? HostConfig.Environment.Variable.Jwt.Key.DefaultValue)
+                                 jwtKey)
                 .WithEnvironment(HostConfig.Environment.Variable.Jwt.Issuer.EnvVarName,
                                  webapiserviceEndpoint)
                 .WithEnvironment(HostConfig.Environment.Variable.Resource.Client.Angular.Url.EnvVarName,

@@ -6,7 +6,7 @@
     }
   },
   "ConnectionStrings": {
-    "IlsConnection": "Host=localhost;Port=5432;Database=myappdb;Username=postgres;Password=basftp2"
+    "IlsConnection": "Host=localhost;Port=5432;Database=myappdb;Username=postgres;Password="
   },
   "AllowedHosts": "*",
 }

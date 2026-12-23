@@ -18,6 +18,12 @@ using System.Text.Json.Serialization;
 var clientUrl = Environment.GetEnvironmentVariable(HostConfig.Environment.Variable.Resource.Client.Angular.Url.EnvVarName);
 if (clientUrl is null) throw new ArgumentNullException(nameof(clientUrl));
 
+RequiredSettings.EnsureSet("the environment variables",
+                           Environment.GetEnvironmentVariable,
+                           HostConfig.Environment.Variable.WebApiAdmin.UserName.EnvVarName,
+                           HostConfig.Environment.Variable.WebApiAdmin.Password.EnvVarName,
+                           HostConfig.Environment.Variable.Jwt.Key.EnvVarName);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add service defaults & Aspire client integrations.
