@@ -8,7 +8,7 @@ using Shyryi.WebApi.Base.AspNetCore.Interfaces.Providers;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Entities;
 
-[ServiceProxyController]
+[ServiceProxyController(Roles = [AppRole.Administrator])]
 public class AppRoleController :
     IdEntityControllerBase<IIlsDbDataContext, AppRole, Guid>.CrudWithRepo<AppRoleDto>,
     IAppRoleService

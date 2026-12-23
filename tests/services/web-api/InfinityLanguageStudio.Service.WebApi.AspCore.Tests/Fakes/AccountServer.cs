@@ -1,4 +1,5 @@
 using InfinityLanguageStudio.Host.Shared;
+using InfinityLanguageStudio.Main.App.IData;
 using InfinityLanguageStudio.Main.Infra.Data;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +23,7 @@ using System.Text.Json;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests.Fakes;
 
-// The account addresses with the real controller, Identity, tokens and database context; only the database lies in memory.
+// The real controllers with their access rules, Identity, tokens and database context; only the database lies in memory.
 public sealed class AccountServer :
     IAsyncLifetime
 {
@@ -36,6 +38,8 @@ public sealed class AccountServer :
     private static readonly string JwtKey = NewPassword();
 
     private WebApplication _app = null!;
+
+    public IEnumerable<RouteEndpoint> Addresses => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>();
 
     // The server reads these from the environment, which all tests of the process share, so they are set once.
     static AccountServer()
@@ -72,7 +76,9 @@ public sealed class AccountServer :
 
         builder.Services.AddOutresActionResultProvider();
         builder.Services.AddScoped<IEmailService, EmailService>();
-        builder.Services.AddControllers().AddApplicationPart(typeof(AccountController).Assembly);
+        builder.Services.AddScoped<IIlsDbDataContext, IlsDbDataContext>();
+        builder.Services.AddControllers(options => options.AddServiceProxyControllers())
+                        .AddApplicationPart(typeof(AccountController).Assembly);
 
         _app = builder.Build();
         _app.UseAuthentication();
@@ -95,10 +101,16 @@ public sealed class AccountServer :
 
     public async Task<HttpResponseMessage> PostAsync(string address, object data, string? token = null)
     {
-        using var client = _app.GetTestClient();
-        if (token is not null) client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(JwtBearerDefaults.AuthenticationScheme, token);
+        using var client = CreateClient(token);
 
         return await client.PostAsJsonAsync(address, new { data });
+    }
+
+    public async Task<HttpResponseMessage> PutAsync(string address, object data, string? token = null)
+    {
+        using var client = CreateClient(token);
+
+        return await client.PutAsJsonAsync(address, new { data });
     }
 
     public async Task<string> SignInAsync(string userName, string password)
@@ -117,5 +129,21 @@ public sealed class AccountServer :
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
 
         return await users.FindByNameAsync(userName) is { } user ? await users.GetRolesAsync(user) : null;
+    }
+
+    public async Task<Guid> FindRoleIdAsync(string role)
+    {
+        using var scope = _app.Services.CreateScope();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+
+        return (await roles.FindByNameAsync(role))!.Id;
+    }
+
+    private HttpClient CreateClient(string? token)
+    {
+        var client = _app.GetTestClient();
+        if (token is not null) client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(JwtBearerDefaults.AuthenticationScheme, token);
+
+        return client;
     }
 }
