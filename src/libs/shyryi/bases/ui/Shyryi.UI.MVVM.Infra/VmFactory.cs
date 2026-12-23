@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Shyryi.UI.MVVM.Base.Attributes;
@@ -7,22 +7,29 @@ namespace Shyryi.UI.MVVM.Infra;
 
 public static class VmFactory
 {
+    private const DynamicallyAccessedMemberTypes InjectableMembers =
+        DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties;
+
     private const BindingFlags PropertyBindingFlags =
         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-    private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _injectablePropertiesCache = new();
-
-    public static TVm Create<TVm>(TVm target, IServiceProvider services)
+    // Properties are discovered on TVm, not on the runtime type, so the trimmer keeps exactly what is injected.
+    public static TVm Create<[DynamicallyAccessedMembers(InjectableMembers)] TVm>(TVm target, IServiceProvider services)
         where TVm : class
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(services);
 
-        InjectNullableServices(target, services);
+        foreach (var property in InjectableProperties<TVm>.Value)
+        {
+            var service = services.GetService(property.PropertyType);
+            property.SetValue(target, service);
+        }
+
         return target;
     }
 
-    public static TVm Create<TVm>(IServiceProvider services)
+    public static TVm Create<[DynamicallyAccessedMembers(InjectableMembers | DynamicallyAccessedMemberTypes.PublicConstructors)] TVm>(IServiceProvider services)
         where TVm : class
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -31,20 +38,14 @@ public static class VmFactory
         return Create(target, services);
     }
 
-    private static void InjectNullableServices(object target, IServiceProvider services)
+    private static class InjectableProperties<[DynamicallyAccessedMembers(InjectableMembers)] TVm>
     {
-        var properties = _injectablePropertiesCache.GetOrAdd(target.GetType(), DiscoverInjectableProperties);
-
-        foreach (var property in properties)
-        {
-            var service = services.GetService(property.PropertyType);
-            property.SetValue(target, service);
-        }
+        public static readonly PropertyInfo[] Value = DiscoverInjectableProperties(typeof(TVm));
     }
 
-    private static PropertyInfo[] DiscoverInjectableProperties(Type type)
+    // Nullability is enforced at compile time by SHI0001; NullabilityInfoContext is disabled in trimmed apps (iOS).
+    private static PropertyInfo[] DiscoverInjectableProperties([DynamicallyAccessedMembers(InjectableMembers)] Type type)
     {
-        var nullabilityContext = new NullabilityInfoContext();
         var result = new List<PropertyInfo>();
 
         foreach (var property in type.GetProperties(PropertyBindingFlags))
@@ -55,11 +56,6 @@ public static class VmFactory
             if (property.SetMethod is null)
                 throw new InvalidOperationException(
                     $"Property '{type.Name}.{property.Name}' marked with [NullableProvidedService] must have a setter (use 'init' or 'set').");
-
-            var nullabilityInfo = nullabilityContext.Create(property);
-            if (nullabilityInfo.WriteState != NullabilityState.Nullable)
-                throw new InvalidOperationException(
-                    $"Property '{type.Name}.{property.Name}' marked with [NullableProvidedService] must be nullable.");
 
             result.Add(property);
         }

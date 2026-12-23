@@ -1,20 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Platform-free MVVM core: depends only on the BCL and Shyryi essentials; UI frameworks plug in through ports (IUiDispatcher, INotificationService). -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\essentials\Shyryi.Essentials.OutcomeResult\Shyryi.Essentials.OutcomeResult.csproj" />
     <ProjectReference Include="..\..\..\essentials\Shyryi.Essentials\Shyryi.Essentials.csproj" />
     <ProjectReference Include="..\..\..\outres\Shyryi.Outres\Shyryi.Outres.csproj" />
-    <ProjectReference Include="..\..\..\extras\Shyryi.Extras.Castle\Shyryi.Extras.Castle.csproj" />
   </ItemGroup>
 
 </Project>

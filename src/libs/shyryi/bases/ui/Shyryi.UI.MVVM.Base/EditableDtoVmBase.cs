@@ -1,60 +1,71 @@
 using System.ComponentModel;
 using Shyryi.Essentials.OutcomeResult.Impl;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
-using Shyryi.Extras.Castle.DtoProxies;
 using Shyryi.Outres.Entities.OutresBases;
-using Shyryi.UI.MVVM.Base.Attributes;
+using Shyryi.UI.MVVM.Base.Commands;
+using Shyryi.UI.MVVM.Base.Drafts;
 using Shyryi.UI.MVVM.Base.States;
 
 namespace Shyryi.UI.MVVM.Base;
 
-public abstract class EditableDtoVmBase<TDto> :
+// Editing goes through TDraft (generated from [DtoDraft]); Dto and Original keep the last loaded or saved value.
+public abstract class EditableDtoVmBase<TDto, TDraft> :
     ReadOnlyDtoVmBase<TDto>
-    where TDto : class, new()
+    where TDto : class
+    where TDraft : class, IDtoDraft<TDto>, IDtoDraftFactory<TDto, TDraft>
 {
-    [NullableProvidedService]
-    public IDtoProxyChainProvider<TDto>? DtoProxyChainProvider { get; init; }
+    private TDraft? _observedDraft;
+
+    private VmCommand? _beginEditCommand;
+    private VmCommand? _cancelEditCommand;
+    private AsyncVmCommand? _saveCommand;
+    private AsyncVmCommand? _deleteCommand;
 
     public override TDto? Dto => VmState switch
     {
         VmLoadedState<TDto> loaded => loaded.Dto,
-        VmEditingState<TDto> editing => editing.Proxy.Draft,
-        VmSavingState<TDto> saving => saving.Proxy.Draft,
+        VmEditingState<TDto> editing => editing.Draft.Original,
+        VmSavingState<TDto> saving => saving.Draft.Original,
         VmDeletingState<TDto> deleting => deleting.Dto,
         _ => base.Dto
     };
 
-    public DtoProxy<TDto>? Proxy => VmState switch
+    public TDraft? Draft => VmState switch
     {
-        VmEditingState<TDto> editing => editing.Proxy,
-        VmSavingState<TDto> saving => saving.Proxy,
+        VmEditingState<TDto> editing => (TDraft)editing.Draft,
+        VmSavingState<TDto> saving => (TDraft)saving.Draft,
         _ => null
     };
 
     public TDto? Original => VmState switch
     {
         VmLoadedState<TDto> loaded => loaded.Dto,
-        VmEditingState<TDto> editing => editing.Proxy.Original,
-        VmSavingState<TDto> saving => saving.Proxy.Original,
+        VmEditingState<TDto> editing => editing.Draft.Original,
+        VmSavingState<TDto> saving => saving.Draft.Original,
         VmDeletingState<TDto> deleting => deleting.Dto,
         _ => default
     };
 
-    public TDto? Draft => Proxy?.Draft;
+    public bool IsDirty => Draft?.IsDirty ?? false;
 
-    public IDtoChangeTracker<TDto>? ChangeTracker => Proxy?.FindNode<IDtoChangeTracker<TDto>>();
+    public VmCommand BeginEditCommand => _beginEditCommand ??= RegisterCommand(new VmCommand(() => BeginEdit(), () => VmState is VmLoadedState<TDto>));
 
-    public bool IsDirty => ChangeTracker?.IsDirty ?? false;
+    public VmCommand CancelEditCommand => _cancelEditCommand ??= RegisterCommand(new VmCommand(() => CancelEdit(), () => VmState is VmEditingState<TDto>));
+
+    public AsyncVmCommand SaveCommand => _saveCommand ??= RegisterCommand(new AsyncVmCommand(() => SaveAsync(), () => VmState is VmEditingState<TDto> && IsDirty));
+
+    public AsyncVmCommand DeleteCommand => _deleteCommand ??= RegisterCommand(new AsyncVmCommand(() => DeleteAsync(), () => VmState is VmLoadedState<TDto> or VmEditingState<TDto>));
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.PropertyName == nameof(VmState))
         {
-            OnPropertyChanged(nameof(Proxy));
-            OnPropertyChanged(nameof(Original));
+            ObserveDraft(Draft);
+
             OnPropertyChanged(nameof(Draft));
-            OnPropertyChanged(nameof(ChangeTracker));
+            OnPropertyChanged(nameof(Original));
             OnPropertyChanged(nameof(IsDirty));
         }
     }
@@ -72,14 +83,9 @@ public abstract class EditableDtoVmBase<TDto> :
         if (VmState is not VmLoadedState<TDto> loaded)
             return OutcomeStruct.Failure(); // TODO: validation-message — "BeginEdit requires Loaded state"
 
-        var standardChain = DtoProxyChainProvider?.Build(loaded.Dto);
+        var draft = TDraft.Create(loaded.Dto);
 
-        var chain = this is ICustomizesDtoProxyChain<TDto> customizer
-            ? customizer.Customize(loaded.Dto, standardChain)
-            : standardChain;
-
-        var proxy = new DtoProxy<TDto>(loaded.Dto, chain);
-        return TransitionTo(new VmEditingState<TDto>(proxy));
+        return TransitionTo(new VmEditingState<TDto>(draft));
     }
 
     public OutcomeStruct CancelEdit()
@@ -87,7 +93,7 @@ public abstract class EditableDtoVmBase<TDto> :
         if (VmState is not VmEditingState<TDto> editing)
             return OutcomeStruct.Failure(); // TODO: validation-message — "CancelEdit requires Editing state"
 
-        return TransitionTo(new VmLoadedState<TDto>(editing.Proxy.Original));
+        return TransitionTo(new VmLoadedState<TDto>(editing.Draft.Original));
     }
 
     public async Task<IRunResult<TDto>> SaveAsync(CancellationToken cancellationToken = default)
@@ -95,14 +101,14 @@ public abstract class EditableDtoVmBase<TDto> :
         if (VmState is not VmEditingState<TDto> editing)
             return new FailureOutres<TDto>(); // TODO: validation-message — "SaveAsync requires Editing state"
 
-        var toSaving = TransitionTo(new VmSavingState<TDto>(editing.Proxy));
+        var toSaving = TransitionTo(new VmSavingState<TDto>(editing.Draft));
         if (toSaving.IsFailed())
             return new FailureOutres<TDto>(toSaving.Message);
 
-        var saveResult = await SaveInternalAsync(editing.Proxy.Draft, cancellationToken);
+        var saveResult = await SaveInternalAsync(editing.Draft.ToDto(), cancellationToken);
         if (saveResult.IsFailed())
         {
-            TransitionTo(new VmEditingState<TDto>(editing.Proxy));
+            TransitionTo(new VmEditingState<TDto>(editing.Draft));
             return saveResult;
         }
 
@@ -121,10 +127,12 @@ public abstract class EditableDtoVmBase<TDto> :
                 dto = loaded.Dto;
                 previousState = loaded;
                 break;
+
             case VmEditingState<TDto> editing:
-                dto = editing.Proxy.Original;
+                dto = editing.Draft.Original;
                 previousState = editing;
                 break;
+
             default:
                 return FailureOutres.Empty(); // TODO: validation-message — "DeleteAsync requires Loaded or Editing state"
         }
@@ -147,4 +155,24 @@ public abstract class EditableDtoVmBase<TDto> :
     protected abstract Task<IRunResult<TDto>> SaveInternalAsync(TDto draft, CancellationToken cancellationToken);
 
     protected abstract Task<IRunOutcome> DeleteInternalAsync(TDto dto, CancellationToken cancellationToken);
+
+    // Field edits do not change VmState, so IsDirty and SaveCommand follow the draft directly.
+    private void ObserveDraft(TDraft? draft)
+    {
+        if (ReferenceEquals(draft, _observedDraft)) return;
+
+        if (_observedDraft is not null) _observedDraft.PropertyChanged -= OnDraftPropertyChanged;
+
+        _observedDraft = draft;
+
+        if (_observedDraft is not null) _observedDraft.PropertyChanged += OnDraftPropertyChanged;
+    }
+
+    private void OnDraftPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(IDtoDraft<TDto>.IsDirty)) return;
+
+        OnPropertyChanged(nameof(IsDirty));
+        InvalidateCommands();
+    }
 }

@@ -1,15 +1,15 @@
-using Shyryi.Extras.Castle.DtoProxies;
+using Shyryi.UI.MVVM.Base.Drafts;
 
 namespace Shyryi.UI.MVVM.Base.States;
 
 public class VmEditingState<TDto> :
     VmState
-    where TDto : class, new()
+    where TDto : class
 {
-    public DtoProxy<TDto> Proxy { get; }
+    public IDtoDraft<TDto> Draft { get; }
 
-    public VmEditingState(DtoProxy<TDto> proxy)
+    public VmEditingState(IDtoDraft<TDto> draft)
     {
-        Proxy = proxy;
+        Draft = draft;
     }
 }

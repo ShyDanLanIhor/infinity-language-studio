@@ -2,7 +2,7 @@ namespace Shyryi.UI.MVVM.Base.States;
 
 public class VmDeletingState<TDto> :
     VmBusyState
-    where TDto : class, new()
+    where TDto : class
 {
     public TDto Dto { get; }
 

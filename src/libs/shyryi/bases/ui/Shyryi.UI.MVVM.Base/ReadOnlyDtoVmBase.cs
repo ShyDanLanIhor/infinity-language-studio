@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Shyryi.Essentials.OutcomeResult.Impl;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Outres.Entities.OutresBases;
+using Shyryi.UI.MVVM.Base.Commands;
 using Shyryi.UI.MVVM.Base.Guards;
 using Shyryi.UI.MVVM.Base.States;
 
@@ -15,7 +16,11 @@ public abstract class ReadOnlyDtoVmBase<TDto> :
     private TaskCompletionSource<IRunResult<TDto>>? _currentLoad;
     private TaskCompletionSource<IRunResult<TDto>>? _pendingLoad;
 
+    private AsyncVmCommand? _loadCommand;
+
     public virtual TDto? Dto => VmState is VmLoadedState<TDto> loaded ? loaded.Dto : default;
+
+    public AsyncVmCommand LoadCommand => _loadCommand ??= RegisterCommand(new AsyncVmCommand(() => LoadAsync(), () => !VmState.IsBusy));
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
