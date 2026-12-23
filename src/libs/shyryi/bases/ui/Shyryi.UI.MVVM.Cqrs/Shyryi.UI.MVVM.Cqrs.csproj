@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entity view models on top of the MVVM core: they talk to ISender only, so any transport (Web API, in-process) fits. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shyryi.UI.MVVM.Base\Shyryi.UI.MVVM.Base.csproj" />
+    <ProjectReference Include="..\..\core\shared\Shyryi.Shared.Base\Shyryi.Shared.Base.csproj" />
+  </ItemGroup>
+
+</Project>

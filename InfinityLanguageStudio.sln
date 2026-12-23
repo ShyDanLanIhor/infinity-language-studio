@@ -187,6 +187,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InfinityLanguageStudio.Clie
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shyryi.WebApi.Client.Gen", "src\libs\shyryi\bases\web-api\Shyryi.WebApi.Client.Gen\Shyryi.WebApi.Client.Gen.csproj", "{1F969CB7-9638-4CD2-A2E5-5D9FFBAF0085}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shyryi.UI.MVVM.Cqrs", "src\libs\shyryi\bases\ui\Shyryi.UI.MVVM.Cqrs\Shyryi.UI.MVVM.Cqrs.csproj", "{27BA4383-93A2-4548-B36C-22DAC7FEF1CE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shyryi.UI.MVVM.Avalonia", "src\libs\shyryi\bases\ui\Shyryi.UI.MVVM.Avalonia\Shyryi.UI.MVVM.Avalonia.csproj", "{6754DE35-AD0B-4313-BF86-6C09E23D5325}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -389,6 +393,14 @@ Global
 		{1F969CB7-9638-4CD2-A2E5-5D9FFBAF0085}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1F969CB7-9638-4CD2-A2E5-5D9FFBAF0085}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1F969CB7-9638-4CD2-A2E5-5D9FFBAF0085}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27BA4383-93A2-4548-B36C-22DAC7FEF1CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27BA4383-93A2-4548-B36C-22DAC7FEF1CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27BA4383-93A2-4548-B36C-22DAC7FEF1CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27BA4383-93A2-4548-B36C-22DAC7FEF1CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6754DE35-AD0B-4313-BF86-6C09E23D5325}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6754DE35-AD0B-4313-BF86-6C09E23D5325}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6754DE35-AD0B-4313-BF86-6C09E23D5325}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6754DE35-AD0B-4313-BF86-6C09E23D5325}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -484,6 +496,8 @@ Global
 		{D465F137-5388-45A7-BA8F-1C3A6171C52C} = {0EFF6DB0-BA18-4A9F-A826-5A20CCA12DC6}
 		{07B48821-A8A5-4BFF-8EF7-8B30C4F9E916} = {72633D07-288A-43F3-8FC4-8E0F4608C75F}
 		{1F969CB7-9638-4CD2-A2E5-5D9FFBAF0085} = {B7C9B004-DC22-4BA5-BCAA-B7D28510FA4B}
+		{27BA4383-93A2-4548-B36C-22DAC7FEF1CE} = {DCB68749-8143-44FC-81E6-7B7243B1E63B}
+		{6754DE35-AD0B-4313-BF86-6C09E23D5325} = {DCB68749-8143-44FC-81E6-7B7243B1E63B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {5F25B650-4F0A-4E48-9D58-73D08A7F0990}
