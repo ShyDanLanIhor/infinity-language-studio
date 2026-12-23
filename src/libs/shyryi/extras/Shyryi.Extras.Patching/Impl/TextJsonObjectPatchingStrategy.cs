@@ -95,11 +95,25 @@ public sealed class TextJsonObjectPatchingStrategy :
         return options;
     }
 
+    // Shared, because System.Text.Json caches type metadata per options instance: a copy per patch would rebuild it for every request.
+    private static readonly Lazy<JsonSerializerOptions> LazyDefaultSerializerOptions = new(() => Prepare(new JsonSerializerOptions()));
+
+    internal static JsonSerializerOptions DefaultSerializerOptions => LazyDefaultSerializerOptions.Value;
+
+    // The options are only read, so the caller's instance is used as is, locked the way JsonSerializer locks it on first use
+    // (with the reflection resolver when none is set; apps without reflection pass options with their own resolver).
+    internal static JsonSerializerOptions Prepare(JsonSerializerOptions? serializerOptions)
+    {
+        if (serializerOptions is null) return DefaultSerializerOptions;
+
+        if (!serializerOptions.IsReadOnly) serializerOptions.MakeReadOnly(populateMissingResolver: true);
+
+        return serializerOptions;
+    }
+
     public TextJsonObjectPatchingStrategy(JsonSerializerOptions? serializerOptions = null)
     {
-        _serializerOptions = serializerOptions is null
-                           ? new JsonSerializerOptions()
-                           : new JsonSerializerOptions(serializerOptions);
+        _serializerOptions = Prepare(serializerOptions);
 
         _jsonParamNameComparer = _serializerOptions.PropertyNameCaseInsensitive
                                ? StringComparer.OrdinalIgnoreCase

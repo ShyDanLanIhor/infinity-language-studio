@@ -1,9 +1,9 @@
-﻿using Shyryi.Essentials.Utils.Primitive;
-using Shyryi.Extras.Patching.Converters;
+﻿using Shyryi.Extras.Patching.Converters;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Shyryi.Extras.Patching.Impl;
 
@@ -14,9 +14,49 @@ public class ObjectPatch<TObject> :
     public static ObjectPatch<TObject> From(JsonElement jsonElement, JsonSerializerOptions? serializerOptions = null, string[]? ignoredPropNames = null)
         => new ObjectPatch<TObject>(jsonElement, serializerOptions, ignoredPropNames);
 
+    // A patch of the named properties of source, e.g. the properties changed in an edited copy.
+    public static ObjectPatch<TObject> FromObject(TObject source, IEnumerable<string> propertyNames, JsonSerializerOptions? serializerOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(propertyNames);
+
+        var patchedNames = propertyNames.ToHashSet(StringComparer.Ordinal);
+        var allNames = Context.GetPropertyInfos(typeof(TObject)).Select(property => property.Name).ToArray();
+
+        var unknownNames = patchedNames.Except(allNames).ToArray();
+        if (unknownNames.Length > 0)
+        {
+            throw new ArgumentException($"'{typeof(TObject).Name}' has no public properties {string.Join(", ", unknownNames.Select(name => $"'{name}'"))}.", nameof(propertyNames));
+        }
+
+        var options = TextJsonObjectPatchingStrategy.Prepare(serializerOptions);
+        var jsonElement = JsonSerializer.SerializeToElement(source, (JsonTypeInfo<TObject>)options.GetTypeInfo(typeof(TObject)));
+
+        return new ObjectPatch<TObject>(jsonElement, options, allNames.Where(name => !patchedNames.Contains(name)).ToArray());
+    }
+
     protected ObjectPatch(JsonElement jsonElement, JsonSerializerOptions? serializerOptions = null, string[]? ignoredPropNames = null) :
         base(typeof(TObject), jsonElement, serializerOptions, ignoredPropNames)
     {
+    }
+
+    // Copies the patched properties onto target; the others keep their values. Nested objects and arrays are replaced whole.
+    // Properties without a public setter are skipped, as System.Text.Json skips them when it deserializes.
+    public void ApplyTo(TObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        if (!IsSpecified) return;
+
+        var values = AsObject();
+
+        foreach (var propertyName in GetPatchingPropertyNames())
+        {
+            var property = ObjContext.GetPropertyInfo(propertyName);
+            if (property?.SetMethod is not { IsPublic: true }) continue;
+
+            property.SetValue(target, property.GetValue(values));
+        }
     }
 
     #region Getters
@@ -76,17 +116,9 @@ public class ObjectPatch<TObject> :
 
     public bool TryGetValue(Expression<Func<TObject, char>> propertyFunc, out char value) => TryGetValueInternal(propertyFunc, out value);
 
-    public bool TryGetValue(Expression<Func<TObject, string>> propertyFunc, out string value)
-    {
-        if (!TryGetValueInternal(propertyFunc, out var str))
-        {
-            value = string.Empty;
-            return false;
-        }
-
-        value = str.IsNullOrWhiteSpace() ? string.Empty : str;
-        return false;
-    }
+    // True when the patch carries the property; the value is null when the patch clears it.
+    public bool TryGetValue(Expression<Func<TObject, string?>> propertyFunc, out string? value)
+        => TryGetValueInternal<string?>(propertyFunc, out value);
 
     public bool TryGetValue(Expression<Func<TObject, bool>> propertyFunc, out bool value) => TryGetValueInternal(propertyFunc, out value);
 

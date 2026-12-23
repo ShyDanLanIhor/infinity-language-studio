@@ -1,6 +1,7 @@
 ﻿using Shyryi.Extras.Patching.Impl;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Shyryi.Extras.Patching.Converters;
 
@@ -37,6 +38,8 @@ public class ObjectPatchJsonConverter :
             }
         }
 
+        // Written through the object with the writer's options, so names and value formats follow the request,
+        // but only the patched properties: the others must stay absent, or the receiver would reset them.
         public override void Write(Utf8JsonWriter writer, ObjectPatch<TObject> patch, JsonSerializerOptions options)
         {
             if (patch is null || !patch.IsSpecified)
@@ -45,18 +48,12 @@ public class ObjectPatchJsonConverter :
                 return;
             }
 
-            var obj = patch.AsObject() as TObject;
-            if (obj is null) return;
+            var values = (TObject)patch.AsObject()!;
+            var jsonElement = JsonSerializer.SerializeToElement(values, (JsonTypeInfo<TObject>)options.GetTypeInfo(typeof(TObject)));
 
-            var jsonElement = JsonSerializer.SerializeToElement(obj, options);
+            var writtenPatch = ObjectPatch<TObject>.From(jsonElement, options, patch.GetNonPatchingPropertyNames().ToArray());
 
-            var newPatch = ObjectPatch<TObject>.From(jsonElement, options);
-            var newPatchRawJson = newPatch.AsRawJsonText();
-
-            using (var doc = JsonDocument.Parse(newPatchRawJson))
-            {
-                doc.RootElement.WriteTo(writer);
-            }
+            writer.WriteRawValue(writtenPatch.AsRawJsonText());
         }
     }
 }

@@ -11,9 +11,8 @@ public sealed class TextJsonArrayPatchingStrategy :
 
     public TextJsonArrayPatchingStrategy(JsonSerializerOptions? options = null)
     {
-        _serializerOptions = options is null
-                           ? new JsonSerializerOptions()
-                           : new JsonSerializerOptions(options);
+        // The options are only read, so the caller's instance is used as is (see TextJsonObjectPatchingStrategy.Prepare).
+        _serializerOptions = TextJsonObjectPatchingStrategy.Prepare(options);
     }
 
     public bool TryGetAsValues<TElement>(ArrayPatch.Context arrayPatchContext, [NotNullWhen(true)] out IEnumerable<TElement>? values)
