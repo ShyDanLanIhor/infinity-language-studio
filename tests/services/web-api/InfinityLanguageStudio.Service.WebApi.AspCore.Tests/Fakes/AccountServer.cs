@@ -1,0 +1,121 @@
+using InfinityLanguageStudio.Host.Shared;
+using InfinityLanguageStudio.Main.Infra.Data;
+using InfinityLanguageStudio.Main.Infra.Entities;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Services;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Services.IServices;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using Shyryi.WebApi.Base.AspNetCore.Utils;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests.Fakes;
+
+// The account addresses with the real controller, Identity, tokens and database context; only the database lies in memory.
+public sealed class AccountServer :
+    IAsyncLifetime
+{
+    private const string Issuer = "https://server.test";
+
+    private const string Audience = "https://client.test";
+
+    public const string AdministratorName = "administrator";
+
+    public static readonly string AdministratorPassword = NewPassword();
+
+    private static readonly string JwtKey = NewPassword();
+
+    private WebApplication _app = null!;
+
+    // The server reads these from the environment, which all tests of the process share, so they are set once.
+    static AccountServer()
+    {
+        Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.WebApiAdmin.UserName.EnvVarName, AdministratorName);
+        Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.WebApiAdmin.Password.EnvVarName, AdministratorPassword);
+        Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.Jwt.Key.EnvVarName, JwtKey);
+        Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.Jwt.Issuer.EnvVarName, Issuer);
+        Environment.SetEnvironmentVariable(HostConfig.Environment.Variable.Jwt.Audience.EnvVarName, Audience);
+    }
+
+    public async Task InitializeAsync()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseTestServer();
+
+        builder.Services.AddDbContext<IlsDbContext>(options => options.UseInMemoryDatabase(nameof(AccountServer)).UseLazyLoadingProxies());
+
+        builder.Services.AddIdentity<AppUser, AppRole>(options => options.User.RequireUniqueEmail = true)
+                        .AddEntityFrameworkStores<IlsDbContext>()
+                        .AddDefaultTokenProviders();
+
+        builder.Services.AddAuthentication(options =>
+                        {
+                            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                        })
+                        .AddJwtBearer(options => options.TokenValidationParameters = new TokenValidationParameters
+                        {
+                            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtKey)),
+                            ValidIssuer = Issuer,
+                            ValidAudience = Audience,
+                        });
+
+        builder.Services.AddOutresActionResultProvider();
+        builder.Services.AddScoped<IEmailService, EmailService>();
+        builder.Services.AddControllers().AddApplicationPart(typeof(AccountController).Assembly);
+
+        _app = builder.Build();
+        _app.UseAuthentication();
+        _app.UseAuthorization();
+        _app.MapControllers();
+
+        using (var scope = _app.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IlsDbContext>().Database.EnsureCreatedAsync();
+        }
+
+        await _app.StartAsync();
+    }
+
+    public async Task DisposeAsync() => await _app.DisposeAsync();
+
+    public static string NewPassword() => $"{Convert.ToHexString(RandomNumberGenerator.GetBytes(24))}aA1!";
+
+    public static string NewUserName() => $"user{Guid.NewGuid():N}";
+
+    public async Task<HttpResponseMessage> PostAsync(string address, object data, string? token = null)
+    {
+        using var client = _app.GetTestClient();
+        if (token is not null) client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(JwtBearerDefaults.AuthenticationScheme, token);
+
+        return await client.PostAsJsonAsync(address, new { data });
+    }
+
+    public async Task<string> SignInAsync(string userName, string password)
+    {
+        var response = await PostAsync("account/sign-in", new { username = userName, password });
+        response.EnsureSuccessStatusCode();
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        return json.RootElement.GetProperty("value").GetString()!;
+    }
+
+    public async Task<IList<string>?> FindRolesAsync(string userName)
+    {
+        using var scope = _app.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+        return await users.FindByNameAsync(userName) is { } user ? await users.GetRolesAsync(user) : null;
+    }
+}

@@ -17,7 +17,7 @@ import { AccountService } from '../../../../../services/account/account.service'
 import { ValidatorsService } from '../../../../../services/validators/validators.service';
 import { ModalService } from '../../../../../services/modal/modal.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SignUpModel } from '../../../../../../types/models/auth/sign-up.model';
+import { CreateUserByRoleModel } from '../../../../../../types/models/auth/create-user-by-role.model';
 import { DataRequest } from '../../../../../../types/requests/basic/data.request';
 import { MessageBoxType } from '../../../../../services/modal/components/message-box/message-box.component';
 
@@ -98,23 +98,25 @@ export class CreateUserByRoleComponent {
     }
 
     async registerUser() {
-        const signUpModel: SignUpModel = new SignUpModel(
+        const createUserModel = new CreateUserByRoleModel(
             this.createUserForm.value.username!,
             this.createUserForm.value.email!,
             this.createUserForm.value.password!,
             this.roleName,
         );
 
-        const signUpRequest: DataRequest<SignUpModel> =
-            new DataRequest<SignUpModel>(signUpModel);
+        const createUserRequest = new DataRequest<CreateUserByRoleModel>(
+            createUserModel,
+        );
 
-        const signUpResult = await this.accountService.signUp(signUpRequest);
+        const createUserResult =
+            await this.accountService.createUserByRole(createUserRequest);
 
-        if (signUpResult.isFailed) {
+        if (createUserResult.isFailed) {
             this.modalService.openMessageBox({
                 type: MessageBoxType.Danger,
                 title: 'Attention',
-                message: `Could not register user. ${signUpResult.message ? `Cause: "${signUpResult.message}"` : ''}`,
+                message: `Could not register user. ${createUserResult.message ? `Cause: "${createUserResult.message}"` : ''}`,
             });
             return;
         }

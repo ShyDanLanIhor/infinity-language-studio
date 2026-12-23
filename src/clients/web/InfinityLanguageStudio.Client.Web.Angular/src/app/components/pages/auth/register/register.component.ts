@@ -12,7 +12,7 @@ import {
     FuturisticAlertComponent,
     FuturisticAlertType,
 } from '../../../shared/alert/futuristic-alert/futuristic-alert.component';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { ValidatorsService } from '../../../../services/validators/validators.service';
 import { NON_ALPHANUMERIC } from '../../../components.constants';
 import { DataRequest } from '../../../../../types/requests/basic/data.request';
@@ -72,7 +72,6 @@ export class RegisterComponent {
                 Validators.compose([Validators.required]),
             ),
             email: new FormControl('', [Validators.required, Validators.email]),
-            role: new FormControl('', Validators.required),
         },
         {
             validators: this.validators
@@ -87,25 +86,13 @@ export class RegisterComponent {
         private validators: ValidatorsService,
         private modalService: ModalService,
         private router: Router,
-        private route: ActivatedRoute,
     ) {}
-
-    ngOnInit(): void {
-        this.route.queryParams.subscribe((params) => {
-            const role = params['role'];
-            if (!role) {
-                this.router.navigate(['/not-found']);
-            }
-            this.registerForm.get('role')?.setValue(role);
-        });
-    }
 
     async registerUser() {
         const signUpModel: SignUpModel = new SignUpModel(
             this.registerForm.value.username!,
             this.registerForm.value.email!,
             this.registerForm.value.password!,
-            this.registerForm.value.role!,
         );
 
         const signUpRequest: DataRequest<SignUpModel> =

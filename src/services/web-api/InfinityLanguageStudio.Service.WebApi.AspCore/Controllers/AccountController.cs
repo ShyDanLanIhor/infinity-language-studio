@@ -4,6 +4,7 @@ using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers.Bases;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Models;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services.IServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
@@ -191,6 +192,31 @@ public partial class AccountController :
     public async Task<ActionResult<IRunOutcome>> SignUp([FromBody] DataRequest<SignUpModel> request)
     {
         var data = request.Data;
+
+        var user = new AppUser
+        {
+            UserName = data.Username,
+            Email = data.Email,
+        };
+
+        // Whoever signs up is a student. Any other role is given by an administrator, never asked for in the request.
+        var registerResult = await RegisterInternalAsync(user, data.Password, AppRole.Student);
+
+        return Outres.FromOutres(registerResult);
+    }
+
+    [HttpPost("create-user-by-role")]
+    [Authorize(Roles = AppRole.Administrator)]
+    public async Task<ActionResult<IRunOutcome>> CreateUserByRole([FromBody] DataRequest<CreateUserByRoleModel> request)
+    {
+        var data = request.Data;
+
+        // Asked before the user is created, otherwise a user without any role would be left behind.
+        var roleExistsResult = await RoleExistsInternalAsync(data.Role);
+        if (roleExistsResult.Value is false)
+        {
+            return Outres.BadRequest("Role does not exist");
+        }
 
         var user = new AppUser
         {

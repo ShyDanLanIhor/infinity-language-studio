@@ -10,6 +10,7 @@ import { OutresStatus } from '../../../types/outcome-result/outres-status.enum';
 import { ResetPasswordModel } from '../../../types/models/auth/reset-password.model';
 import { ConfirmEmailModel } from '../../../types/models/auth/confirm-email.model';
 import { SignUpModel } from '../../../types/models/auth/sign-up.model';
+import { CreateUserByRoleModel } from '../../../types/models/auth/create-user-by-role.model';
 import { SignInModel } from '../../../types/models/auth/sign-in.model';
 import { RunResult } from '../../../types/outcome-result/run-result.result';
 import { AppUserModel } from '../../../types/models/app-user.model';
@@ -183,6 +184,30 @@ export class AccountService {
         }
 
         return result!;
+    }
+
+    public async createUserByRole(
+        request: DataRequest<CreateUserByRoleModel>,
+    ): Promise<RunOutcome> {
+        let result: RunOutcome;
+
+        try {
+            const url = `${API_SERVICE_ENDPOINT_PREFIX}/${this.controllerEndpointPrefix}/create-user-by-role`;
+            const data = await firstValueFrom(
+                this.httpClient.post<IRunOutcome>(url, request),
+            );
+            result = new RunOutcome(data.state, data.message);
+        } catch (err: any) {
+            console.error('Error fetching data', err);
+
+            // The server answers without a body when the administrator is no longer signed in.
+            result = new RunOutcome(
+                err.error?.state ?? OutresStatus.Failure,
+                err.error?.message ?? 'Error fetching data',
+            );
+        }
+
+        return result;
     }
 
     public async signIn(

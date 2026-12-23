@@ -10,7 +10,6 @@ import { authGuard } from './guards/auth/auth.guard';
 import { UserLessonsComponent } from './components/pages/models/lesson/user-lessons/user-lessons.component';
 import {
     ROLE_ADMINISTRATOR,
-    ROLE_STUDENT,
     ROLE_TEACHER,
 } from '../types/models/app-role.model';
 import { CreateLessonComponent } from './components/pages/models/lesson/create-lesson/create-lesson.component';
@@ -51,10 +50,6 @@ export const routes: Routes = [
         path: 'register',
         title: 'Register',
         component: RegisterComponent,
-        canActivate: [queryParamsGuard],
-        data: {
-            queryParams: [{ key: 'role', value: ROLE_STUDENT }],
-        },
     },
     {
         path: 'forgot-password',

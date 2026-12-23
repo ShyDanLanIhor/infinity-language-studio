@@ -20,11 +20,7 @@
                 >
                     @if (!currentUser) {
                         <a [routerLink]="['/log-in']">Log In</a>
-                        <a
-                            [routerLink]="['/register']"
-                            [queryParams]="{ role: 'Student' }"
-                            >Register</a
-                        >
+                        <a [routerLink]="['/register']">Register</a>
                     } @else {
                         <a [routerLink]="['/profile']">Profile</a>
                         <a (click)="signOut()">Log Out</a>
