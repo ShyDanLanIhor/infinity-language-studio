@@ -1,25 +1,20 @@
 using InfinityLanguageStudio.Host.ServiceDefaults;
 using InfinityLanguageStudio.Host.Shared;
 using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Infra.Data;
-using InfinityLanguageStudio.Main.Infra.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
-using InfinityLanguageStudio.Main.Shared.Dtos;
-using InfinityLanguageStudio.Service.WebApi.AspCore.Repos;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Endpoints;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Handlers;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services.IServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Shyryi.Essentials.Enums;
-using Shyryi.Extras.Mediator.Utils;
-using Shyryi.Infra.Base.Utils;
-using Shyryi.WebApi.Base.AspNetCore.Filters;
 using Shyryi.WebApi.Base.AspNetCore.Utils;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var clientUrl = Environment.GetEnvironmentVariable(HostConfig.Environment.Variable.Resource.Client.Angular.Url.EnvVarName);
@@ -96,41 +91,21 @@ builder.Services.AddOutresActionResultProvider();
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-// Custom handlers of this assembly (and handlers derived from the generic ones) take precedence over the AddEntities defaults.
-builder.Services.AddMediator(typeof(Program).Assembly);
+// Handlers behind the contract endpoints.
+builder.Services.AddIlsHandlers();
 
-builder.Services.AddEntities<IIlsDbDataContext>(entities =>
-                {
-                    entities.Add<AppPerson, AppPersonDto, Guid>().WithPersonNamingIdInfo();
-                    entities.Add<AppRole, AppRoleDto, Guid>().WithIdInfo();
-                    entities.Add<AppUser, AppUserDto, Guid>().WithProvidedNameIdInfo().UseInjection<AppUserInjectionService>();
-                    entities.Add<CalendarLesson, CalendarLessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<CustomCalendarLesson, CustomCalendarLessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<DailyCalendarLesson, DailyCalendarLessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<LearningGroup, LearningGroupDto, Guid>().WithNamedIdInfo();
-                    entities.Add<Lesson, LessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<LessonSchedule, LessonScheduleDto, Guid>().WithNamedIdInfo();
-                    entities.Add<LessonTemplate, LessonTemplateDto, Guid>().WithNamedIdInfo();
-                    entities.Add<MonthlyCalendarLesson, MonthlyCalendarLessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<Person, PersonDto, Guid>().WithPersonNamingIdInfo();
-                    entities.Add<Publication, PublicationDto, Guid>().WithNamableIdInfo().UseRepo<PublicationRepo>();
-                    entities.Add<WeekDay, WeekDayDto, int>().WithProvidedNameEnumedIdInfo<DayOfWeek>();
-                    entities.Add<WeeklyCalendarLesson, WeeklyCalendarLessonDto, Guid>().WithNamableIdInfo();
-                    entities.Add<YearMonth, YearMonthDto, int>().WithProvidedNameEnumedIdInfo<MonthOfYear>();
-                });
+// The MVC controllers (account, key provider) and the contract endpoints read and write the same JSON.
+static void ConfigureJson(JsonSerializerOptions options)
+{
+    options.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 
-builder.Services.AddControllers(config =>
-                {
-                    config.AddServiceProxyControllers();
-                    config.Filters.Add<ReturnTypeHeaderFilter>();
-                })
-                .AddEntityControllers()
-                .AddJsonOptions(config =>
-                {
-                    config.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    options.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+}
 
-                    config.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
-                });
+builder.Services.AddControllers()
+                .AddJsonOptions(config => ConfigureJson(config.JsonSerializerOptions));
+
+builder.Services.ConfigureHttpJsonOptions(config => ConfigureJson(config.SerializerOptions));
 
 builder.Services.AddAuthorization();
 
@@ -197,6 +172,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapIlsWebApi();
 app.MapDefaultEndpoints();
 
 await app.RunAsync();

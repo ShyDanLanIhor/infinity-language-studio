@@ -1,7 +1,7 @@
 using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.Infra.Dtos;
+using InfinityLanguageStudio.Main.Shared.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
-using InfinityLanguageStudio.Main.Infra.Queries;
+using InfinityLanguageStudio.Main.Shared.Queries;
 using Microsoft.AspNetCore.Identity;
 using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.OutcomeResult.Interfaces;

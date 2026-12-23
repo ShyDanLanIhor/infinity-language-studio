@@ -1,4 +1,4 @@
-using InfinityLanguageStudio.Main.App.Queries;
+using InfinityLanguageStudio.Main.Shared.Queries;
 using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Repos;

@@ -1,5 +1,5 @@
 using Shyryi.Essentials.Interfaces.WithId;
-using Shyryi.Infra.Base.Enums;
+using Shyryi.Shared.Base.Enums;
 using Shyryi.Shared.Base.IData;
 using Shyryi.Shared.Base.Interfaces;
 

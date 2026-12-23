@@ -1,5 +1,5 @@
 using Shyryi.App.Base.IRepos;
-using Shyryi.App.Base.Queries;
+using Shyryi.Shared.Base.Queries;
 using Shyryi.Essentials.Interfaces.WithId;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Extras.Mediator.Interfaces;

@@ -33,6 +33,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Web API surface (verb, route, body): the snapshot taken before the CQRS refactoring without Delete(dto), with delete-by-id as PUT and the new patch endpoints, which Angular does not use yet. -->
+    <None Include="..\..\..\fixtures\web-api\api-endpoints.txt" Link="Fixtures\api-endpoints.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

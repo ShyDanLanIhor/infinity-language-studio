@@ -407,40 +407,13 @@ export abstract class NamedEnumedIdCrudServiceProxyBase<
         return result!;
     }
 
-    // POST /{entity}/delete
-    public async delete(request: DataRequest<TDto>): Promise<RunOutcome> {
-        let result: RunOutcome;
-        try {
-            const url = `${this.baseUrl}/delete`;
-            const data = await firstValueFrom(
-                this.httpClient.post<IRunOutcome>(url, request),
-            );
-            result = new RunOutcome(data.state, data.message);
-        } catch (err: any) {
-            console.error('Error deleting entity', err);
-            if (
-                'error' in err && err.error &&
-                'state' in err.error &&
-                'message' in err.error
-            ) {
-                result = new RunOutcome(err.error.state, err.error.message);
-            } else {
-                result = new RunOutcome(
-                    OutresStatus.Failure,
-                    'Error deleting entity',
-                );
-            }
-        }
-        return result!;
-    }
-
-    // POST /{entity}/delete-by-id
+    // PUT /{entity}/delete-by-id
     public async deleteById(request: IdRequest<TId>): Promise<RunOutcome> {
         let result: RunOutcome;
         try {
             const url = `${this.baseUrl}/delete-by-id`;
             const data = await firstValueFrom(
-                this.httpClient.post<IRunOutcome>(url, request),
+                this.httpClient.put<IRunOutcome>(url, request),
             );
             result = new RunOutcome(data.state, data.message);
         } catch (err: any) {

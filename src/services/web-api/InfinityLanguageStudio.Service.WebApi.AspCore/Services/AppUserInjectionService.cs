@@ -1,4 +1,4 @@
-using InfinityLanguageStudio.Main.Infra.Dtos;
+using InfinityLanguageStudio.Main.Shared.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using Microsoft.AspNetCore.Identity;
 using Shyryi.Infra.Base.Services;

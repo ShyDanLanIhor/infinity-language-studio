@@ -267,13 +267,13 @@ export abstract class CrudServiceProxyBase<
         return result!;
     }
 
-    // POST /{entity}/delete-by-id
+    // PUT /{entity}/delete-by-id
     public async deleteById(request: IdRequest<TId>): Promise<RunOutcome> {
         let result: RunOutcome;
         try {
             const url = `${this.baseUrl}/delete-by-id`;
             const data = await firstValueFrom(
-                this.httpClient.post<IRunOutcome>(url, request),
+                this.httpClient.put<IRunOutcome>(url, request),
             );
             result = new RunOutcome(data.state, data.message);
         } catch (err: any) {

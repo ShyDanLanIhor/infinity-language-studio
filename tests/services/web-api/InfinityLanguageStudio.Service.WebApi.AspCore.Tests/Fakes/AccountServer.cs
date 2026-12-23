@@ -1,9 +1,10 @@
 using InfinityLanguageStudio.Host.Shared;
 using InfinityLanguageStudio.Main.App.IData;
 using InfinityLanguageStudio.Main.Infra.Data;
-using InfinityLanguageStudio.Main.Infra.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Controllers;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Endpoints;
+using InfinityLanguageStudio.Service.WebApi.AspCore.Handlers;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services;
 using InfinityLanguageStudio.Service.WebApi.AspCore.Services.IServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -15,8 +16,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Shyryi.Extras.Mediator.Utils;
-using Shyryi.Infra.Base.Utils;
 using Shyryi.WebApi.Base.AspNetCore.Utils;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -26,7 +25,7 @@ using System.Text.Json;
 
 namespace InfinityLanguageStudio.Service.WebApi.AspCore.Tests.Fakes;
 
-// The real controllers with their access rules, Identity, tokens and database context; only the database lies in memory.
+// The real addresses with their access rules, Identity, tokens and database context; only the database lies in memory.
 public sealed class AccountServer :
     IAsyncLifetime
 {
@@ -80,15 +79,14 @@ public sealed class AccountServer :
         builder.Services.AddOutresActionResultProvider();
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<IIlsDbDataContext, IlsDbDataContext>();
-        builder.Services.AddMediator(typeof(AccountController).Assembly);
-        builder.Services.AddEntities<IIlsDbDataContext>(entities => entities.Add<AppRole, AppRoleDto, Guid>().WithIdInfo());
-        builder.Services.AddControllers(options => options.AddServiceProxyControllers())
-                        .AddApplicationPart(typeof(AccountController).Assembly);
+        builder.Services.AddIlsHandlers();
+        builder.Services.AddControllers().AddApplicationPart(typeof(AccountController).Assembly);
 
         _app = builder.Build();
         _app.UseAuthentication();
         _app.UseAuthorization();
         _app.MapControllers();
+        _app.MapIlsWebApi();
 
         using (var scope = _app.Services.CreateScope())
         {

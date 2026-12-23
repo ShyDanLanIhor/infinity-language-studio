@@ -1,11 +1,11 @@
 using InfinityLanguageStudio.Main.App.IData;
-using InfinityLanguageStudio.Main.App.Queries;
+using InfinityLanguageStudio.Main.Shared.Queries;
 using InfinityLanguageStudio.Main.Domain.Entities;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using InfinityLanguageStudio.Main.Shared.Dtos;
 using Microsoft.AspNetCore.Identity;
 using Shyryi.App.Base.IServices;
-using Shyryi.App.Base.Queries;
+using Shyryi.Shared.Base.Queries;
 using Shyryi.Essentials.OutcomeResult.Interfaces;
 using Shyryi.Extras.Mediator.Interfaces;
 using Shyryi.Outres.Entities.OutresBases;

@@ -4,7 +4,7 @@ using Shyryi.App.Base.IRepos;
 using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.Interfaces.WithId;
 using Shyryi.Extras.Mediator.Utils;
-using Shyryi.Infra.Base.Enums;
+using Shyryi.Shared.Base.Enums;
 using Shyryi.Infra.Base.Handlers.Entities;
 using Shyryi.Infra.Base.Handlers.Infos;
 using Shyryi.Infra.Base.IServices;
@@ -130,8 +130,8 @@ public class EntityRegistration<TContext, TEntity, TDto, TId> :
         {
             openHandlerTypes.Add(typeof(UpdateHandler<,,,>));
             openHandlerTypes.Add(typeof(CreateOrUpdateHandler<,,,>));
-            openHandlerTypes.Add(typeof(DeleteHandler<,,,>));
             openHandlerTypes.Add(typeof(DeleteByIdHandler<,,,>));
+            openHandlerTypes.Add(typeof(PatchHandler<,,,>));
         }
 
         foreach (var openHandlerType in openHandlerTypes)

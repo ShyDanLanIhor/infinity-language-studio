@@ -72,6 +72,21 @@ public static class MediatorUtil
                       .Any(interfaceType => interfaceType.IsGenericType
                                          && interfaceType.GetGenericTypeDefinition() == typeof(ICommand<>));
 
+    public static bool IsQuery(Type requestType)
+        => requestType.GetInterfaces()
+                      .Any(interfaceType => interfaceType.IsGenericType
+                                         && interfaceType.GetGenericTypeDefinition() == typeof(IQuery<>));
+
+    public static bool IsIdempotentCommand(Type requestType)
+        => requestType.GetInterfaces()
+                      .Any(interfaceType => interfaceType.IsGenericType
+                                         && interfaceType.GetGenericTypeDefinition() == typeof(IIdempotentCommand<>));
+
+    public static bool IsPatchCommand(Type requestType)
+        => requestType.GetInterfaces()
+                      .Any(interfaceType => interfaceType.IsGenericType
+                                         && interfaceType.GetGenericTypeDefinition() == typeof(IPatchCommand<>));
+
     private static bool IsPipelineBehaviorInterface(Type interfaceType)
         => interfaceType.IsGenericType && interfaceType.GetGenericTypeDefinition() == typeof(IPipelineBehavior<,>);
 }

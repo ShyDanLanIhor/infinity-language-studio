@@ -1,4 +1,4 @@
-﻿using InfinityLanguageStudio.Main.Infra.Dtos;
+﻿using InfinityLanguageStudio.Main.Shared.Dtos;
 using InfinityLanguageStudio.Main.Infra.Entities;
 using Shyryi.Essentials.Attributes;
 using Shyryi.Shared.Base.Attributes.Assemblers;

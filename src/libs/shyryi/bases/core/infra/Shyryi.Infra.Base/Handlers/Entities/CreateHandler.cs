@@ -1,4 +1,4 @@
-using Shyryi.App.Base.Commands;
+using Shyryi.Shared.Base.Commands;
 using Shyryi.App.Base.IRepos;
 using Shyryi.App.Base.IServices;
 using Shyryi.Essentials.Interfaces.WithId;
