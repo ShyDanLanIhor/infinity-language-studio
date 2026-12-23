@@ -170,8 +170,8 @@ public readonly struct AssemblerTypeInfo
             var parameters = mappingMethod.GetParameters();
             if (parameters.Length is not 2) continue;
 
-            if (!parameters.Any(param => param.ParameterType != srcType)) continue;
-            if (!parameters.Any(param => param.ParameterType != destType)) continue;
+            if (!parameters.Any(param => param.ParameterType.IsAssignableFrom(srcType))) continue;
+            if (!parameters.Any(param => param.ParameterType.IsAssignableFrom(destType))) continue;
 
             yield return new AssemblerInjectionMethodInfo(mappingMethod);
         }
@@ -219,7 +219,7 @@ public readonly struct AssemblerInjectionMethodInfo
         MethodInfo = methodInfo;
     }
 
-    public async void Invoke(object? param1Value, object? param2Value)
+    public void Invoke(object? param1Value, object? param2Value)
     {
         var methodParams = MethodInfo.GetParameters();
         if (methodParams.Length != 2)
@@ -228,15 +228,13 @@ public readonly struct AssemblerInjectionMethodInfo
         var methodParam1Type = methodParams[0].ParameterType;
         var methodParam2Type = methodParams[1].ParameterType;
 
-        var param1ValueType = param1Value?.GetType();
-        var param2ValueType = param2Value?.GetType();
-
+        // EF returns subclasses of the entities, so a value is asked whether it fits, not whether its type is the same.
         var paramsArr = (object?[])null!;
-        if (methodParam1Type == param1ValueType && methodParam2Type == param2ValueType)
+        if (methodParam1Type.IsInstanceOfType(param1Value) && methodParam2Type.IsInstanceOfType(param2Value))
         {
             paramsArr = new[] { param1Value, param2Value };
         }
-        else if (methodParam1Type == param2ValueType && methodParam2Type == param1ValueType)
+        else if (methodParam1Type.IsInstanceOfType(param2Value) && methodParam2Type.IsInstanceOfType(param1Value))
         {
             paramsArr = new[] { param2Value, param1Value };
         }
